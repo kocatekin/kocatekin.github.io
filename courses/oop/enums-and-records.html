@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enums and Records in Java</title>
+<style>
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f3f1ec;
+  --text: #1d1d1f;
+  --muted: #5d6169;
+  --border: #e3e0d8;
+  --accent: #2f5bd3;
+  --accent-soft: #e8eefc;
+  --good: #1a7f4b;
+  --good-soft: #e3f4ea;
+  --bad: #c0362c;
+  --bad-soft: #fbe9e7;
+  --warn: #8a5a00;
+  --warn-soft: #fdf3dc;
+  --purple: #6b46c1;
+  --purple-soft: #f0ebfb;
+  --code-bg: #1e2230;
+  --code-text: #e4e7ef;
+  --code-border: #2c3245;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.05);
+  --radius: 10px;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, Menlo, monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #13151a;
+  --surface: #1a1d24;
+  --surface-2: #222630;
+  --text: #e7e8ea;
+  --muted: #a3a8b3;
+  --border: #2e3340;
+  --accent: #7ea4ff;
+  --accent-soft: #1f2a45;
+  --good: #5fd39a;
+  --good-soft: #15302a;
+  --bad: #ff8a80;
+  --bad-soft: #3a1d1d;
+  --warn: #f2c063;
+  --warn-soft: #362a12;
+  --purple: #b79cff;
+  --purple-soft: #2a2340;
+  --code-bg: #0f1218;
+  --code-border: #262b38;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13151a; --surface: #1a1d24; --surface-2: #222630; --text: #e7e8ea; --muted: #a3a8b3;
+    --border: #2e3340; --accent: #7ea4ff; --accent-soft: #1f2a45; --good: #5fd39a; --good-soft: #15302a;
+    --bad: #ff8a80; --bad-soft: #3a1d1d; --warn: #f2c063; --warn-soft: #362a12; --purple: #b79cff;
+    --purple-soft: #2a2340; --code-bg: #0f1218; --code-border: #262b38;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16.5px/1.7 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); }
+code, kbd { font-family: var(--mono); font-size: .88em; }
+:not(pre) > code {
+  background: var(--surface-2); border: 1px solid var(--border);
+  padding: .08em .38em; border-radius: 5px; white-space: nowrap;
+}
+h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.01em; }
+h2 { font-size: 1.75rem; margin: 0 0 .4em; }
+h3 { font-size: 1.25rem; margin: 2em 0 .5em; }
+h4 { font-size: 1.05rem; margin: 1.6em 0 .4em; }
+p { margin: .7em 0; }
+ul, ol { padding-left: 1.4em; }
+li { margin: .25em 0; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2.5em 0; }
+
+/* progress bar + top bar */
+#progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); width: 0; z-index: 100; transition: width .1s linear; }
+.topbar {
+  position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 12px;
+  padding: 10px 20px; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+}
+.topbar .crumb { font-size: .9rem; color: var(--muted); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .crumb b { color: var(--text); font-weight: 600; }
+.iconbtn {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 8px; padding: 6px 10px; cursor: pointer; font: 500 .85rem var(--sans);
+}
+.iconbtn:hover { border-color: var(--accent); }
+#tocToggle { display: none; }
+
+/* layout */
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 40px; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+nav.toc { position: sticky; top: 64px; align-self: start; max-height: calc(100vh - 80px); overflow: auto; padding: 24px 0 40px; font-size: .9rem; }
+nav.toc .toc-title { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px 10px; font-weight: 600; }
+nav.toc a { display: block; padding: 5px 10px; border-radius: 6px; color: var(--muted); text-decoration: none; border-left: 2px solid transparent; }
+nav.toc a:hover { color: var(--text); background: var(--surface-2); }
+nav.toc a.active { color: var(--accent); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 600; }
+nav.toc a.sub { padding-left: 24px; font-size: .84rem; }
+main { padding: 24px 0 120px; min-width: 0; max-width: 820px; }
+section.chapter { padding-top: 24px; margin-bottom: 56px; }
+.secnum { display: inline-block; font: 600 .8rem var(--mono); color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 2px 8px; margin-bottom: 8px; }
+
+/* hero */
+.hero { padding: 40px 0 10px; }
+.hero .kicker { font: 600 .8rem var(--mono); letter-spacing: .06em; color: var(--accent); text-transform: uppercase; }
+.hero h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); margin: .25em 0 .3em; }
+.hero .lede { font-size: 1.15rem; color: var(--muted); max-width: 680px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.pill { font-size: .8rem; border: 1px solid var(--border); background: var(--surface); padding: 3px 10px; border-radius: 999px; color: var(--muted); }
+
+/* boxes */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); margin: 1.2em 0; }
+.callout { border-radius: var(--radius); padding: 14px 18px 14px 16px; margin: 1.3em 0; border: 1px solid; border-left-width: 4px; }
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+.callout .ttl { font-weight: 700; display: block; margin-bottom: 4px; font-size: .92rem; letter-spacing: .01em; }
+.callout.info { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.callout.info .ttl { color: var(--accent); }
+.callout.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.callout.warn .ttl { color: var(--warn); }
+.callout.good { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 40%, transparent); }
+.callout.good .ttl { color: var(--good); }
+.callout.key { background: var(--purple-soft); border-color: color-mix(in srgb, var(--purple) 40%, transparent); }
+.callout.key .ttl { color: var(--purple); }
+.callout.bad { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.callout.bad .ttl { color: var(--bad); }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid2 > *, .classify > *, .compose-out > *, .matcher > * { min-width: 0; }
+.topbar .crumb { min-width: 0; }
+.goals { counter-reset: g; list-style: none; padding: 0; }
+.goals li { counter-increment: g; position: relative; padding-left: 38px; margin: .55em 0; }
+.goals li::before { content: counter(g); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 700 .8rem/26px var(--mono); text-align: center; }
+
+/* tables */
+.tablewrap { overflow-x: auto; margin: 1.2em 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { background: var(--surface-2); font-weight: 600; font-size: .82rem; letter-spacing: .02em; }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+
+/* code */
+.code { position: relative; margin: 1.1em 0; border-radius: var(--radius); background: var(--code-bg); border: 1px solid var(--code-border); overflow: hidden; }
+.code .codehead { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; font: 500 .75rem var(--mono); color: #8d96ad; border-bottom: 1px solid var(--code-border); background: rgba(255,255,255,.02); }
+.code .codehead .dots { display: inline-flex; gap: 5px; margin-right: 10px; }
+.code .codehead .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a4155; display: inline-block; }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 14px/1.6 var(--mono); color: var(--code-text); tab-size: 4; }
+.code pre .ln { display: block; padding: 0 16px; margin: 0 -16px; min-height: 1.6em; }
+.code pre .ln.bad { background: rgba(255, 92, 92, .14); box-shadow: inset 3px 0 0 #ff6b6b; }
+.code pre .ln.good { background: rgba(95, 211, 154, .12); box-shadow: inset 3px 0 0 #5fd39a; }
+.code pre .ln.hl { background: rgba(130, 170, 255, .13); box-shadow: inset 3px 0 0 #82aaff; }
+.copybtn { background: transparent; border: 1px solid #3a4155; color: #aab3c8; border-radius: 6px; font: 500 .72rem var(--sans); padding: 2px 8px; cursor: pointer; }
+.copybtn:hover { color: #fff; border-color: #6c7895; }
+.tok-k { color: #c792ea; }
+.tok-t { color: #82aaff; }
+.tok-s { color: #c3e88d; }
+.tok-c { color: #7c879f; font-style: italic; }
+.tok-n { color: #f78c6c; }
+.tok-a { color: #ffcb6b; }
+.tok-o { color: #89ddff; font-weight: 700; }
+.tok-m { color: #e6c07b; }
+.console { margin: -0.6em 0 1.1em; border-radius: 0 0 var(--radius) var(--radius); background: #0b0d12; border: 1px solid var(--code-border); border-top: 0; }
+.code + .console { margin-top: -1.15em; }
+.code:has(+ .console) { border-radius: var(--radius) var(--radius) 0 0; }
+.console .codehead { padding: 5px 12px; font: 500 .72rem var(--mono); color: #6f7a92; border-bottom: 1px dashed #232838; }
+.console pre { margin: 0; padding: 10px 16px; font: 13.5px/1.55 var(--mono); color: #b8f5c8; overflow-x: auto; }
+.console pre .err { color: #ff9a8f; }
+
+/* buttons / controls */
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 7px 14px; border-radius: 8px; font: 600 .88rem var(--sans); cursor: pointer; transition: border-color .15s, background .15s, transform .05s; }
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+:root[data-theme="dark"] .btn.primary { color: #0d1220; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #0d1220; } }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.sm { padding: 4px 10px; font-size: .8rem; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+select, input[type="number"], input[type="text"] { font: 500 .9rem var(--sans); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+label.inline { font-size: .88rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+
+/* widget shell */
+.widget { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); margin: 1.6em 0; overflow: hidden; }
+.widget > .whead { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.widget > .whead .badge { font: 700 .68rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--purple); background: var(--purple-soft); padding: 3px 8px; border-radius: 5px; }
+.widget > .whead h4 { margin: 0; font-size: 1rem; }
+.widget > .wbody { padding: 16px 18px 18px; }
+.widget .hint { font-size: .87rem; color: var(--muted); margin-top: 0; }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 0; }
+.tabs button { border: 0; background: transparent; color: var(--muted); padding: 8px 14px; font: 600 .9rem var(--sans); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+.tabpane { display: none; }
+.tabpane.on { display: block; }
+
+/* pure/impure classifier */
+.classify { display: grid; gap: 12px; }
+.cl-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
+.cl-item .code { margin: 0 0 8px; }
+.cl-item .code pre { padding: 8px 12px; font-size: 13.5px; }
+.cl-item .fb { font-size: .88rem; margin-top: 8px; display: none; }
+.cl-item.right { border-color: var(--good); background: var(--good-soft); }
+.cl-item.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.cl-item.right .fb, .cl-item.wrong .fb { display: block; }
+.score { font: 700 .95rem var(--mono); color: var(--accent); }
+
+/* stepper */
+.stepper .steps-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.stepper .dot { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font: 700 .8rem var(--mono); cursor: pointer; }
+.stepper .dot.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.stepper .dot.done { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.stepper .stitle { font-weight: 700; margin: 0 0 4px; }
+.stepper .sexpl { color: var(--muted); font-size: .95rem; min-height: 3.2em; }
+.stepper .sexpl b { color: var(--text); }
+.charcount { font: 600 .8rem var(--mono); color: var(--muted); }
+
+/* matcher */
+.matcher { display: grid; gap: 8px; }
+.mrow { display: grid; grid-template-columns: 1fr 230px 28px; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
+.mrow .mark { font-weight: 700; text-align: center; }
+.mrow.right { border-color: var(--good); }
+.mrow.right .mark { color: var(--good); }
+.mrow.wrong { border-color: var(--bad); }
+.mrow.wrong .mark { color: var(--bad); }
+.mrow .why { grid-column: 1 / -1; font-size: .85rem; color: var(--muted); display: none; }
+.mrow.right .why, .mrow.wrong .why { display: block; }
+
+/* composition */
+.compose-out { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.compose-box { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--bg); }
+.compose-box .lbl { font: 700 .82rem var(--mono); color: var(--accent); }
+.flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; font: 600 .95rem var(--mono); }
+.flow .v { background: var(--surface-2); border: 1px solid var(--border); padding: 3px 10px; border-radius: 6px; }
+.flow .f { color: var(--purple); font-size: .8rem; }
+.flow .v.final { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* flashcards */
+.fc { text-align: center; }
+.fc .lam { font: 600 1.3rem var(--mono); padding: 20px; background: var(--code-bg); color: var(--code-text); border-radius: 10px; margin-bottom: 14px; }
+.fc .ctx { font-size: .85rem; color: var(--muted); margin-bottom: 12px; }
+.fc .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fc .opts button { font: 600 .95rem var(--mono); padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+.fc .opts button:hover:not(:disabled) { border-color: var(--accent); }
+.fc .opts button.right { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.fc .opts button.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.fc .fbk { min-height: 3em; margin: 12px 0 6px; font-size: .92rem; }
+
+/* streams pipeline lab */
+.lab-data { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 600 .8rem var(--mono); padding: 4px 9px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--border); white-space: nowrap; transition: opacity .2s; }
+.chip.ce { border-left: 4px solid #4f7cff; }
+.chip.ee { border-left: 4px solid #e2a03f; }
+.chip.se { border-left: 4px solid #3fb57d; }
+.chip.str { border-left: 4px solid var(--purple); }
+.chip.int { border-left: 4px solid #e0655a; }
+.chip.flash { animation: flash .6s ease; }
+@keyframes flash { from { background: var(--accent); color: #fff; } to { } }
+.stage { border-left: 3px solid var(--accent); padding: 6px 0 6px 14px; margin: 10px 0 10px 8px; position: relative; }
+.stage::before { content: ""; position: absolute; left: -8px; top: 12px; width: 13px; height: 13px; border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); }
+.stage.term { border-left-color: var(--good); }
+.stage.term::before { border-color: var(--good); }
+.stage .op { font: 600 .88rem var(--mono); margin-bottom: 6px; }
+.stage .op .typ { color: var(--muted); font-weight: 500; font-size: .78rem; margin-left: 8px; }
+.stage .res { font: 700 1rem var(--mono); color: var(--good); }
+.lab-controls { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+.lab-controls .grp { display: flex; flex-wrap: wrap; gap: 6px; }
+.oplbl { font-size: .75rem; font-weight: 700; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; width: 100%; margin-top: 4px; }
+.opbtn { font: 600 .78rem var(--mono); padding: 5px 9px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+.opbtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.opbtn.t { border-color: color-mix(in srgb, var(--good) 50%, var(--border)); }
+.opbtn:disabled { opacity: .35; cursor: not-allowed; }
+.trace { max-height: 260px; overflow: auto; font: 13px/1.6 var(--mono); background: #0b0d12; color: #c9d1e3; border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
+.trace .e-pass { color: #8be0ad; }
+.trace .e-drop { color: #ff9a8f; }
+.trace .e-info { color: #9aa6c2; }
+.trace .e-term { color: #ffcb6b; }
+
+/* reduce */
+.reduce-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+.rcell { min-width: 46px; text-align: center; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font: 700 1rem var(--mono); transition: all .25s; }
+.rcell.used { opacity: .35; }
+.rcell.cur { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); transform: translateY(-3px); }
+.acc { display: inline-flex; align-items: center; gap: 8px; font: 700 1.1rem var(--mono); padding: 8px 14px; border-radius: 10px; background: var(--purple-soft); color: var(--purple); }
+.rlog { font: 13.5px/1.7 var(--mono); color: var(--muted); min-height: 1.7em; }
+
+/* lazy demo */
+.lazy-out { font: 13.5px/1.6 var(--mono); background: #0b0d12; color: #b8f5c8; padding: 10px 14px; border-radius: 10px; min-height: 3.2em; margin-top: 10px; white-space: pre-wrap; }
+.lazy-out .dim { color: #6f7a92; }
+
+/* quiz */
+.q { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin: 14px 0; background: var(--surface); }
+.q .qn { font: 700 .75rem var(--mono); color: var(--accent); letter-spacing: .05em; }
+.q .qt { font-weight: 600; margin: 4px 0 10px; }
+.q .code { margin: 8px 0 12px; }
+.q .opt { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: 500 .93rem var(--sans); cursor: pointer; }
+.q .opt code { white-space: normal; }
+.q .opt:hover:not(:disabled) { border-color: var(--accent); }
+.q .opt.right { border-color: var(--good); background: var(--good-soft); }
+.q .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q .opt:disabled { cursor: default; }
+.q .exp { display: none; margin-top: 10px; font-size: .92rem; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); }
+.q.answered .exp { display: block; }
+.quizbar { position: sticky; bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); margin-top: 16px; }
+
+/* exercises */
+details.ex { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); margin: 14px 0; overflow: hidden; }
+details.ex > summary { cursor: pointer; padding: 12px 16px; font-weight: 650; list-style: none; display: flex; align-items: center; gap: 10px; }
+details.ex > summary::-webkit-details-marker { display: none; }
+details.ex > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+details.ex[open] > summary::before { transform: rotate(90deg); }
+details.ex .lvl { margin-left: auto; font: 700 .7rem var(--mono); padding: 2px 8px; border-radius: 5px; letter-spacing: .05em; }
+.lvl.easy { background: var(--good-soft); color: var(--good); }
+.lvl.med { background: var(--warn-soft); color: var(--warn); }
+.lvl.hard { background: var(--bad-soft); color: var(--bad); }
+details.ex .exbody { padding: 0 16px 14px; }
+details.sol { border: 1px dashed var(--border); border-radius: 10px; margin-top: 10px; }
+details.sol > summary { cursor: pointer; padding: 8px 12px; font-size: .88rem; font-weight: 600; color: var(--accent); }
+details.sol .solbody { padding: 0 12px 10px; }
+
+/* cheat sheet */
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.cheat .cs { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--surface); }
+.cheat .cs h5 { margin: 0 0 6px; font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+.cheat .cs pre { margin: 0; font: 12.5px/1.6 var(--mono); white-space: pre-wrap; color: var(--text); }
+
+.pipe .mono { font-family: var(--mono); font-size: 13px; }
+.pipe .f-text { fill: var(--text); } .pipe .f-muted { fill: var(--muted); } .pipe .f-accent { fill: var(--accent); } .pipe .f-good { fill: var(--good); }
+.pipe .bold { font-weight: 700; } .pipe .sm { font-size: 11.5px; }
+.pipe .cap { font: 700 11px var(--sans); letter-spacing: 1px; } .pipe .note { font: 12px var(--sans); }
+.pipe .b-src { fill: var(--surface-2); stroke: var(--border); } .pipe .b-mid { fill: var(--accent-soft); stroke: var(--accent); } .pipe .b-term { fill: var(--good-soft); stroke: var(--good); }
+.pipe .ln { stroke: var(--muted); stroke-width: 2; }
+.diagram { display: block; margin: 1.2em auto; max-width: 100%; height: auto; }
+.footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--border); padding-top: 18px; margin-top: 40px; }
+.muted { color: var(--muted); }
+.small { font-size: .88rem; }
+
+/* responsive */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; gap: 0; }
+  nav.toc { position: fixed; top: 52px; left: 0; bottom: 0; width: 280px; max-height: none; background: var(--surface); border-right: 1px solid var(--border); padding: 18px 10px; transform: translateX(-100%); transition: transform .2s; z-index: 60; }
+  nav.toc.open { transform: none; box-shadow: var(--shadow); }
+  #tocToggle { display: inline-block; }
+}
+@media (max-width: 640px) {
+  body { font-size: 15.5px; }
+  .layout { padding: 0 16px; }
+  .grid2, .compose-out, .fc .opts { grid-template-columns: 1fr; }
+  .mrow { grid-template-columns: 1fr 28px; }
+  .mrow select { grid-column: 1; }
+  .lab-controls { grid-template-columns: 1fr; }
+  .code pre { font-size: 13px; }
+  :not(pre) > code { white-space: normal; overflow-wrap: anywhere; }
+  .topbar .iconbtn { padding: 5px 8px; }
+}
+@media print {
+  .topbar, nav.toc, #progress, .copybtn, .quizbar { display: none !important; }
+  .layout { display: block; max-width: none; }
+  main { max-width: none; }
+  details.ex, details.sol { break-inside: avoid; }
+  details.sol > .solbody { display: block; }
+  .widget { break-inside: avoid; }
+  body { background: #fff; }
+}
+
+/* ---------- simple-lecture additions ---------- */
+.big-idea { font-size: 1.25rem; line-height: 1.5; font-weight: 600; padding: 18px 22px; border-radius: 14px; background: var(--purple-soft); color: var(--text); border: 1px solid color-mix(in srgb, var(--purple) 35%, transparent); margin: 1.2em 0; }
+.big-idea .lbl { display: block; font: 700 .72rem var(--mono); letter-spacing: .08em; color: var(--purple); text-transform: uppercase; margin-bottom: 6px; }
+.analogy { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 1.2em 0; }
+.analogy > div { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--surface); min-width: 0; }
+.analogy h4 { margin: 0 0 6px; }
+.analogy .tag { font: 700 .7rem var(--mono); letter-spacing: .06em; padding: 2px 8px; border-radius: 5px; display: inline-block; margin-bottom: 6px; }
+.tag.imp { background: var(--warn-soft); color: var(--warn); }
+.tag.dec { background: var(--good-soft); color: var(--good); }
+.analogy ol { margin: .3em 0 0; padding-left: 1.2em; }
+.say { font-style: italic; color: var(--muted); }
+
+/* function machine */
+.machine-stage { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 26px 10px; margin: 12px 0; border-radius: 12px; background: var(--bg); border: 1px dashed var(--border); overflow: hidden; }
+.mbox { justify-self: center; min-width: 190px; text-align: center; padding: 16px 18px; border-radius: 14px; background: var(--accent); color: #fff; font: 700 1.05rem var(--mono); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); position: relative; }
+:root[data-theme="dark"] .mbox { color: #0d1220; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mbox { color: #0d1220; } }
+.mbox small { display: block; font: 600 .7rem var(--sans); opacity: .85; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+.mbox.busy { animation: shake .35s ease 2; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-1deg); } 75% { transform: translateX(3px) rotate(1deg); } }
+.slot { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.ball { min-width: 58px; height: 58px; padding: 0 12px; border-radius: 30px; display: grid; place-items: center; font: 700 1.2rem var(--mono); background: var(--surface); border: 2px solid var(--border); color: var(--text); text-transform: none; letter-spacing: 0; transition: transform .45s ease, opacity .3s; }
+.ball.in-go { transform: translateX(70px) scale(.6); opacity: 0; }
+.ball.out { border-color: var(--good); color: var(--good); background: var(--good-soft); }
+.ball.out.pop { animation: pop .4s ease; }
+@keyframes pop { from { transform: translateX(-60px) scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
+.ball.yes { border-color: var(--good); color: var(--good); background: var(--good-soft); }
+.ball.no { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+
+/* conveyor */
+.belt-row { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: 10px 0; background: var(--bg); }
+.belt-row .lbl { font: 600 .85rem var(--mono); margin-bottom: 8px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.belt-row .lbl .kind { font: 700 .68rem var(--mono); padding: 2px 7px; border-radius: 5px; letter-spacing: .06em; }
+.kind.map { background: var(--accent-soft); color: var(--accent); }
+.kind.filter { background: var(--warn-soft); color: var(--warn); }
+.kind.reduce { background: var(--purple-soft); color: var(--purple); }
+.kind.start { background: var(--surface-2); color: var(--muted); }
+.belt { display: flex; flex-wrap: wrap; gap: 8px; min-height: 46px; align-items: center; padding: 6px 8px; border-radius: 8px; background: repeating-linear-gradient(90deg, var(--surface-2) 0 14px, var(--surface) 14px 28px); }
+.item { min-width: 44px; height: 40px; padding: 0 10px; border-radius: 9px; display: grid; place-items: center; font: 700 1rem var(--mono); background: var(--surface); border: 2px solid var(--accent); color: var(--text); animation: drop .35s ease both; }
+.item.gone { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); opacity: .55; text-decoration: line-through; }
+.item.one { border-color: var(--purple); color: var(--purple); background: var(--purple-soft); font-size: 1.2rem; min-width: 64px; }
+@keyframes drop { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.belt-row .plain { font-size: .9rem; color: var(--muted); margin-top: 8px; }
+.belt-row .plain b { color: var(--text); }
+.ctrl-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.ctrl-group .glbl { font: 700 .72rem var(--mono); letter-spacing: .06em; width: 70px; }
+.opbtn.map { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.opbtn.filter { border-color: color-mix(in srgb, var(--warn) 50%, var(--border)); }
+.opbtn.reduce { border-color: color-mix(in srgb, var(--purple) 50%, var(--border)); }
+
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 1.2em 0; }
+.three > div { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: var(--surface); min-width: 0; }
+.three .ico { font: 700 1.4rem var(--mono); margin-bottom: 4px; }
+.three h4 { margin: 0 0 4px; }
+.three p { margin: 0; font-size: .92rem; color: var(--muted); }
+.three .ex { font: 600 .85rem var(--mono); margin-top: 8px; color: var(--text); }
+
+details.predict { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); margin: 12px 0; padding: 4px 14px 10px; }
+details.predict > summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 6px 0; }
+details.predict .code { margin: 6px 0; }
+details.teacher { border: 1px dashed var(--border); border-radius: 12px; padding: 4px 16px 12px; margin: 1.5em 0; background: var(--surface); }
+details.teacher > summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+
+@media (max-width: 640px) {
+  .analogy, .three { grid-template-columns: 1fr; }
+  .machine-stage { grid-template-columns: 1fr; padding: 16px; }
+  .ball.in-go { transform: translateY(40px) scale(.6); }
+  @keyframes pop { from { transform: translateY(-40px) scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+
+div.predict { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); margin: 12px 0; padding: 10px 14px 12px; }
+div.predict .ptitle { font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+div.predict .code { margin: 6px 0 10px; }
+div.predict .ans { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--good-soft); border: 1px solid color-mix(in srgb, var(--good) 35%, transparent); }
+
+/* ---------- SOLID lecture additions ---------- */
+.code pre .ln.mod { background: rgba(242, 192, 99, .16); box-shadow: inset 3px 0 0 #f2c063; }
+.letters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 1.4em 0; }
+.letter { border: 1px solid var(--border); border-radius: 14px; padding: 14px 12px; background: var(--surface); text-align: center; text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s; min-width: 0; }
+.letter:hover { border-color: var(--accent); transform: translateY(-2px); }
+.letter .L { font: 800 2.2rem/1 var(--mono); color: var(--accent); }
+.letter .n { font-weight: 700; font-size: .88rem; margin-top: 6px; }
+.letter .d { font-size: .8rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.rule { display: flex; gap: 16px; align-items: center; padding: 16px 20px; border-radius: 14px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); margin: 1em 0 1.4em; }
+.rule .L { font: 800 3rem/1 var(--mono); color: var(--accent); }
+.rule .t { font-size: 1.15rem; font-weight: 650; line-height: 1.45; }
+.rule .t small { display: block; font: 500 .85rem var(--sans); color: var(--muted); margin-top: 4px; }
+.ask { border-radius: 12px; padding: 12px 16px; background: var(--surface); border: 1px dashed var(--accent); margin: 1.2em 0; }
+.ask b.q { color: var(--accent); }
+.smells { list-style: none; padding: 0; margin: .4em 0; }
+.smells li { padding-left: 26px; position: relative; }
+.smells li::before { content: "⚠"; position: absolute; left: 2px; color: var(--warn); }
+
+/* SRP change board */
+.classes { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.cls { border: 2px solid var(--border); border-radius: 10px; background: var(--bg); padding: 8px 12px; min-width: 170px; flex: 1 1 170px; transition: border-color .2s, background .2s; }
+.cls .cn { font: 700 .9rem var(--mono); display: flex; justify-content: space-between; gap: 8px; }
+.cls .cn { flex-wrap: wrap; row-gap: 0; }
+.cls .cn .cnt { font-size: .75rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.cls ul { margin: 6px 0 0; padding-left: 1.1em; font-size: .82rem; color: var(--muted); }
+.cls ul li { margin: 1px 0; }
+.cls ul li.hit { color: var(--text); font-weight: 700; }
+.cls.hit { border-color: var(--warn); background: var(--warn-soft); }
+.cls.big { flex-basis: 100%; }
+.reqs { display: flex; flex-wrap: wrap; gap: 6px; }
+.log { margin-top: 10px; font-size: .9rem; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); min-height: 2.6em; }
+.log .risk { font-weight: 700; color: var(--bad); }
+.log .safe { font-weight: 700; color: var(--good); }
+
+/* OCP */
+.banner { padding: 10px 14px; border-radius: 8px; font-size: .92rem; margin: 10px 0; }
+.banner.bad { background: var(--bad-soft); border: 1px solid color-mix(in srgb, var(--bad) 40%, transparent); }
+.banner.good { background: var(--good-soft); border: 1px solid color-mix(in srgb, var(--good) 40%, transparent); }
+.calc { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); margin-top: 12px; }
+.calc .res { font: 700 1.1rem var(--mono); color: var(--good); }
+
+/* LSP */
+.shape-box { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0; }
+.shape { background: var(--accent-soft); border: 2px solid var(--accent); border-radius: 4px; transition: width .4s, height .4s; display: grid; place-items: center; font: 700 .85rem var(--mono); color: var(--accent); }
+.shape.fail { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.steps { font: 13.5px/1.8 var(--mono); }
+.steps .ok { color: var(--good); font-weight: 700; }
+.steps .no { color: var(--bad); font-weight: 700; }
+
+/* ISP */
+.isp-out .count { font: 700 .95rem var(--mono); }
+
+/* DIP diagram */
+.dipsvg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+.dipsvg .box.hi { fill: var(--accent-soft); stroke: var(--accent); }
+.dipsvg .box.if { fill: var(--purple-soft); stroke: var(--purple); stroke-dasharray: 5 4; }
+.dipsvg .box.lo { fill: var(--surface-2); stroke: var(--border); }
+.dipsvg text { font: 600 13px var(--mono); fill: var(--text); }
+.dipsvg text.sm { font: 500 11px var(--sans); fill: var(--muted); }
+.dipsvg .ar { stroke: var(--muted); stroke-width: 2; fill: none; }
+.dipsvg .ar.bad { stroke: var(--bad); }
+.dipsvg .ar.imp { stroke: var(--purple); stroke-dasharray: 6 4; }
+.dipsvg .ah { fill: var(--muted); }
+.dipsvg .ah.bad { fill: var(--bad); }
+.dipsvg .ah.imp { fill: var(--purple); }
+
+/* violation detector */
+.det .lbtns { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.det .lbtn { font: 800 1.2rem var(--mono); width: 54px; height: 48px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--accent); cursor: pointer; }
+.det .lbtn small { display: block; font: 600 .55rem var(--sans); color: var(--muted); }
+.det .lbtn:hover:not(:disabled) { border-color: var(--accent); }
+.det .lbtn.right { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.det .lbtn.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.det .fbk { min-height: 2.8em; font-size: .93rem; }
+
+/* overview diagram of the shop */
+.shopsvg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+.shopsvg .box.if { fill: var(--purple-soft); stroke: var(--purple); stroke-dasharray: 5 4; }
+.shopsvg .box.svc { fill: var(--accent-soft); stroke: var(--accent); }
+.shopsvg text { font: 600 12.5px var(--mono); fill: var(--text); }
+.shopsvg text.tag { font: 800 11px var(--mono); fill: var(--accent); }
+.shopsvg text.sm { font: 500 10.5px var(--sans); fill: var(--muted); }
+.shopsvg .ln2 { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+.shopsvg .imp { stroke: var(--purple); stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
+.shopsvg .ah { fill: var(--muted); }
+.shopsvg .ahp { fill: var(--purple); }
+
+@media (max-width: 760px) {
+  .letters { grid-template-columns: repeat(2, 1fr); }
+  .rule { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+
+/* ---------- design patterns part 1 additions ---------- */
+.chat { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 4px; }
+.bubble { max-width: 85%; padding: 10px 14px; border-radius: 14px; font-size: .93rem; line-height: 1.5; }
+.bubble .who { display: block; font: 700 .72rem var(--mono); letter-spacing: .05em; margin-bottom: 2px; color: var(--muted); }
+.bubble.a { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 4px; }
+.bubble.b { align-self: flex-end; background: var(--accent-soft); border-bottom-right-radius: 4px; }
+.bubble.long { border: 1px dashed var(--bad); }
+.wordcount { font: 600 .8rem var(--mono); color: var(--muted); text-align: right; }
+
+.fam { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 1.2em 0; }
+.fam > div { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: var(--surface); min-width: 0; border-top-width: 4px; }
+.fam .c { border-top-color: #4f7cff; } .fam .s { border-top-color: #e2a03f; } .fam .b { border-top-color: #3fb57d; }
+.fam h4 { margin: 0 0 4px; } .fam p { margin: 0; font-size: .9rem; color: var(--muted); }
+.fam .q { font-weight: 700; color: var(--text); margin-top: 6px; font-size: .9rem; }
+
+.sorter .srow { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; margin: 8px 0; background: var(--bg); }
+.sorter .srow .pn { font-weight: 700; }
+.sorter .srow .pd { font-size: .86rem; color: var(--muted); }
+.sorter .srow .bt { display: flex; gap: 6px; flex-wrap: wrap; }
+.sorter .srow .why { grid-column: 1 / -1; font-size: .86rem; display: none; }
+.sorter .srow.right { border-color: var(--good); background: var(--good-soft); }
+.sorter .srow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.sorter .srow.right .why, .sorter .srow.wrong .why { display: block; }
+
+.recipe { counter-reset: r; list-style: none; padding: 0; display: grid; gap: 8px; }
+.recipe li { counter-increment: r; display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.recipe li::before { content: counter(r); width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font: 700 .85rem/28px var(--mono); text-align: center; }
+
+.pcard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 1em 0 1.4em; }
+.pcard > div { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface); min-width: 0; }
+.pcard .k { font: 700 .68rem var(--mono); letter-spacing: .07em; color: var(--accent); text-transform: uppercase; }
+.pcard .v { font-size: .9rem; margin-top: 2px; }
+
+/* UML */
+.uml .cls { fill: var(--surface); stroke: var(--text); stroke-width: 1.4; }
+.uml .ifc { fill: var(--purple-soft); stroke: var(--purple); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.uml .ctx { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+.uml .div { stroke: var(--border); stroke-width: 1; }
+.uml text { font: 600 12.5px var(--mono); fill: var(--text); }
+.uml text.st { font: 500 10.5px var(--mono); fill: var(--purple); }
+.uml text.m { font: 500 11.5px var(--mono); fill: var(--muted); }
+.uml text.lbl { font: 600 11px var(--sans); fill: var(--muted); }
+.uml .has { stroke: var(--text); stroke-width: 1.5; fill: none; }
+.uml .impl { stroke: var(--purple); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+.uml .tri { fill: var(--surface); stroke: var(--purple); stroke-width: 1.5; }
+.uml .arr { fill: var(--text); }
+
+/* navigator */
+.nav-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.nav-modes .btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+:root[data-theme="dark"] .nav-modes .btn.on { color: #0d1220; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nav-modes .btn.on { color: #0d1220; } }
+.route { position: relative; height: 64px; border-radius: 10px; background: var(--bg); border: 1px dashed var(--border); margin: 12px 0; overflow: hidden; }
+.route .track { position: absolute; left: 16px; right: 16px; top: 42px; height: 3px; background: var(--border); border-radius: 2px; }
+.route .dest { position: absolute; right: 10px; top: 4px; font: 700 .75rem var(--mono); color: var(--muted); }
+.route .mover { position: absolute; left: 8px; top: 30px; font: 700 .8rem var(--mono); padding: 3px 8px; border-radius: 6px; background: var(--accent); color: #fff; transition: left 0s linear; white-space: nowrap; }
+:root[data-theme="dark"] .route .mover { color: #0d1220; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .route .mover { color: #0d1220; } }
+.navres { font: 700 1.15rem var(--mono); color: var(--good); }
+
+/* observer channel */
+.yt { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
+.yt .chan { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--bg); }
+.yt .chan .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.yt .chan .logo i { width: 34px; height: 34px; border-radius: 50%; background: #e0655a; display: inline-block; }
+.yt .chan .subs { font-size: .82rem; color: var(--muted); margin: 4px 0 10px; }
+.yt .subsgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; align-content: start; }
+.subsgrid .sub { border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: var(--surface); position: relative; min-height: 112px; transition: opacity .2s; }
+.subsgrid .sub.off { opacity: .45; }
+.subsgrid .sub .nm { font-weight: 700; font-size: .92rem; }
+.subsgrid .sub .ty { font: 600 .7rem var(--mono); color: var(--muted); }
+.subsgrid .sub .inbox { margin-top: 6px; font-size: .78rem; display: flex; flex-direction: column; gap: 4px; max-height: 110px; overflow: auto; }
+.subsgrid .sub .note { padding: 4px 7px; border-radius: 6px; background: var(--good-soft); border: 1px solid color-mix(in srgb, var(--good) 35%, transparent); animation: drop .35s ease both; }
+.subsgrid .sub .tg { margin-top: 6px; }
+@keyframes drop { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ring { animation: ring .5s ease 2; }
+@keyframes ring { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+
+.vs { width: 100%; }
+
+@media (max-width: 760px) {
+  .fam, .pcard { grid-template-columns: 1fr 1fr; }
+  .yt { grid-template-columns: 1fr; }
+  .sorter .srow { grid-template-columns: 1fr; }
+  .bubble { max-width: 100%; }
+}
+@media (max-width: 480px) { .fam, .pcard { grid-template-columns: 1fr; } }
+
+/* ---------- creational handout additions ---------- */
+.ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 1.2em 0; }
+.ladder > a { display: block; text-decoration: none; color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface); position: relative; min-width: 0; transition: transform .15s, border-color .15s; }
+.ladder > a:hover { transform: translateY(-2px); border-color: var(--accent); }
+.ladder .lv { font: 700 .68rem var(--mono); letter-spacing: .07em; color: var(--accent); }
+.ladder h4 { margin: 4px 0; font-size: .98rem; }
+.ladder p { margin: 0; font-size: .84rem; color: var(--muted); }
+
+/* ---- factory machine ---- */
+.fm-stage { position: relative; display: grid; grid-template-columns: 1fr 200px 1fr; align-items: center; gap: 8px; min-height: 190px; padding: 14px; border-radius: 12px; background: var(--bg); border: 1px dashed var(--border); overflow: hidden; }
+.fm-in, .fm-out { display: flex; flex-direction: column; gap: 6px; align-items: center; min-height: 120px; justify-content: center; }
+.fm-in .lbl, .fm-out .lbl { font: 700 .68rem var(--mono); letter-spacing: .06em; color: var(--muted); }
+.ticket { font: 700 .9rem var(--mono); padding: 8px 12px; border-radius: 6px; background: #fff8dc; color: #5a4400; border: 1px dashed #c9a227; transform: rotate(-3deg); transition: transform .7s ease-in, opacity .7s ease-in; }
+:root[data-theme="dark"] .ticket { background: #3a3215; color: #f2d98a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ticket { background: #3a3215; color: #f2d98a; } }
+.ticket.go { transform: translateX(150px) rotate(0) scale(.6); opacity: 0; }
+.factory { position: relative; height: 150px; }
+.factory .bld { position: absolute; left: 10px; right: 10px; bottom: 0; height: 96px; border-radius: 8px 8px 4px 4px; background: var(--accent); display: grid; place-items: start center; padding-top: 14px; color: #fff; font: 800 .78rem var(--mono); letter-spacing: .05em; }
+:root[data-theme="dark"] .factory .bld { color: #0d1220; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .factory .bld { color: #0d1220; } }
+.factory .roof { position: absolute; left: 10px; bottom: 96px; width: 0; height: 0; border-left: 60px solid transparent; border-right: 0 solid transparent; border-bottom: 26px solid var(--accent); }
+.factory .roof.r2 { left: 70px; }
+.factory .chim { position: absolute; right: 26px; bottom: 96px; width: 18px; height: 40px; background: var(--accent); border-radius: 2px 2px 0 0; }
+.gear { position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 6px dotted rgba(255,255,255,.85); bottom: 10px; animation: spin 6s linear infinite; }
+.gear.g1 { left: 26px; } .gear.g2 { right: 26px; animation-direction: reverse; }
+.factory.busy .gear { animation-duration: .8s; }
+.factory.busy .bld { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.smoke { position: absolute; right: 24px; bottom: 130px; width: 22px; height: 22px; border-radius: 50%; background: #9aa3b5; opacity: 0; }
+.factory.busy .smoke { animation: puff 1.1s ease-out infinite; }
+.factory.busy .smoke.s2 { animation-delay: .4s; }
+.factory.err .smoke { background: #e0655a; animation: puff 1.1s ease-out 2; }
+@keyframes puff { 0% { transform: translate(0, 0) scale(.4); opacity: .8; } 100% { transform: translate(-14px, -40px) scale(1.6); opacity: 0; } }
+.product { font: 700 .85rem var(--mono); padding: 8px 12px; border-radius: 10px; border: 2px solid var(--good); background: var(--good-soft); color: var(--text); animation: slideout .5s cubic-bezier(.2,.8,.3,1.2) both; min-width: 150px; }
+.product .hp { height: 6px; border-radius: 3px; background: var(--border); margin-top: 5px; overflow: hidden; }
+.product .hp i { display: block; height: 100%; background: var(--good); }
+.product .pcls { font-size: .7rem; color: var(--muted); font-weight: 600; }
+.product.bad { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); animation: slideout .4s ease both, shake .4s .4s ease 2; }
+@keyframes slideout { from { transform: translateX(-90px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.shelf { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; min-height: 30px; }
+.shelf .mini { font: 600 .75rem var(--mono); padding: 3px 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); animation: drop .3s ease both; }
+
+/* ---- spawn arena (factory method) ---- */
+.lvbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.lvbtns .btn.on { color: #fff; border-color: transparent; }
+.lvbtns .btn.forest.on { background: #2f8a4f; } .lvbtns .btn.castle.on { background: #6b7385; } .lvbtns .btn.volcano.on { background: #c4492f; }
+.arena { position: relative; height: 170px; border-radius: 12px; margin: 12px 0; overflow: hidden; display: flex; align-items: flex-end; gap: 12px; padding: 0 16px 16px; transition: background .4s; }
+.arena.forest { background: linear-gradient(#cfe9d6, #8bc59b); } .arena.castle { background: linear-gradient(#e3e6ec, #a9afbd); } .arena.volcano { background: linear-gradient(#ffd8c7, #e07b5c); }
+:root[data-theme="dark"] .arena.forest { background: linear-gradient(#183526, #2a6b44); } :root[data-theme="dark"] .arena.castle { background: linear-gradient(#262b36, #4a5163); } :root[data-theme="dark"] .arena.volcano { background: linear-gradient(#3a1a12, #8a3622); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .arena.forest { background: linear-gradient(#183526, #2a6b44); } :root:not([data-theme="light"]) .arena.castle { background: linear-gradient(#262b36, #4a5163); } :root:not([data-theme="light"]) .arena.volcano { background: linear-gradient(#3a1a12, #8a3622); } }
+.arena .tag { position: absolute; top: 8px; left: 12px; font: 700 .72rem var(--mono); color: rgba(0,0,0,.55); letter-spacing: .06em; }
+:root[data-theme="dark"] .arena .tag { color: rgba(255,255,255,.6); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .arena .tag { color: rgba(255,255,255,.6); } }
+.mob { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: spawn .55s cubic-bezier(.3,1.4,.5,1) both; }
+.mob .body { border-radius: 50% 50% 12px 12px; display: grid; place-items: center; font: 800 .8rem var(--mono); color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+.mob .body.Goblin { width: 46px; height: 46px; background: #4c9a52; }
+.mob .body.Orc { width: 60px; height: 62px; background: #6d7f3c; }
+.mob .body.Dragon { width: 84px; height: 80px; background: #c0392b; border-radius: 40% 60% 14px 14px; }
+.mob .nm { font: 700 .7rem var(--mono); background: rgba(255,255,255,.85); color: #222; padding: 1px 6px; border-radius: 5px; }
+@keyframes spawn { 0% { transform: translateY(-140px) scale(.6); opacity: 0; } 70% { transform: translateY(6px) scale(1.05); opacity: 1; } 100% { transform: none; } }
+
+/* ---- abstract factory scene ---- */
+.scene { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 18px; border-radius: 12px; margin: 12px 0; transition: background .4s; min-height: 150px; }
+.scene.medieval { background: linear-gradient(135deg, #f5e6c8, #d9b98a); } .scene.space { background: linear-gradient(135deg, #1d2140, #3b2f6b); } .scene.mixed { background: repeating-linear-gradient(45deg, #f5e6c8 0 22px, #1d2140 22px 44px); }
+.scene .card2 { background: rgba(255,255,255,.9); color: #1d1d1f; border-radius: 10px; padding: 10px 12px; text-align: center; animation: pop2 .45s ease both; }
+.scene .card2 .k { font: 700 .66rem var(--mono); letter-spacing: .06em; color: #666; }
+.scene .card2 .v { font: 800 1.05rem var(--mono); }
+.scene .card2 .s { font-size: .78rem; color: #555; }
+.scene .vs { font: 900 1.4rem var(--mono); color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.scene.medieval .vs { color: #7a4b12; text-shadow: none; }
+@keyframes pop2 { from { transform: scale(.7) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---- singleton two copies ---- */
+.sgsvg .scr { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+.sgsvg .obj { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.sgsvg .obj.alt { fill: var(--warn-soft); stroke: var(--warn); }
+.sgsvg text { font: 600 13px var(--mono); fill: var(--text); }
+.sgsvg text.sm { font: 500 11px var(--mono); fill: var(--muted); }
+.sgsvg text.big { font: 800 22px var(--mono); }
+.sgsvg .ref { stroke: var(--text); stroke-width: 1.8; fill: none; }
+.sgsvg .ah { fill: var(--text); }
+.sgsvg .grp { transition: opacity .45s; }
+.sgsvg .hide { opacity: 0; }
+.sgsvg .pulse { animation: pulse .6s ease; transform-box: fill-box; transform-origin: center; }
+@keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.vol { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.heard { font: 800 1.2rem var(--mono); }
+.heard.wrong { color: var(--bad); } .heard.ok { color: var(--good); }
+
+/* ---- getInstance memory visualizer ---- */
+.mem { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.mem > div { min-width: 0; }
+.memsvg text { font: 600 13px var(--mono); fill: var(--text); }
+.memsvg text.sm { font: 500 11px var(--mono); fill: var(--muted); }
+.memsvg text.hd { font: 700 11px var(--sans); fill: var(--muted); letter-spacing: 1px; }
+.memsvg .var { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+.memsvg .stat { fill: var(--purple-soft); stroke: var(--purple); stroke-width: 1.5; }
+.memsvg .obj { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.memsvg .obj.extra { fill: var(--bad-soft); stroke: var(--bad); }
+.memsvg .ref { stroke: var(--text); stroke-width: 1.6; fill: none; }
+.memsvg .ref.fresh { stroke-dasharray: 400; animation: draw .6s ease both; }
+.memsvg .ref.st { stroke: var(--purple); }
+.memsvg .ah { fill: var(--text); } .memsvg .ahp { fill: var(--purple); }
+.memsvg .new { animation: popin .5s cubic-bezier(.3,1.5,.5,1) both; transform-box: fill-box; transform-origin: center; }
+.memsvg .pulse { animation: pulse .6s ease; transform-box: fill-box; transform-origin: center; }
+@keyframes draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+@keyframes popin { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.stepmsg { font-size: .9rem; min-height: 2.6em; padding: 8px 12px; border-radius: 8px; background: var(--surface-2); margin-top: 8px; }
+.code pre .ln.run { background: rgba(255, 203, 107, .18); box-shadow: inset 3px 0 0 #ffcb6b; transition: background .2s; }
+
+/* ---- thread race ---- */
+.race { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.race .col { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--bg); min-height: 210px; min-width: 0; }
+.race .col h5 { margin: 0 0 8px; font: 700 .8rem var(--mono); }
+.race .col.a h5 { color: #4f7cff; } .race .col.b h5 { color: #e2a03f; }
+.race .ev { font: 12.5px/1.45 var(--mono); padding: 5px 8px; border-radius: 6px; margin: 5px 0; background: var(--surface); border: 1px solid var(--border); animation: drop .3s ease both; }
+.race .ev.bad { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); font-weight: 700; }
+.race .ev.good { border-color: var(--good); background: var(--good-soft); color: var(--good); font-weight: 700; }
+.race .ev.wait { border-style: dashed; color: var(--muted); }
+.race .spacer { height: 30px; }
+.objcount { font: 800 1.1rem var(--mono); }
+
+@media (max-width: 760px) {
+  .ladder { grid-template-columns: 1fr 1fr; }
+  .fm-stage { grid-template-columns: 1fr; }
+  .ticket.go { transform: translateY(80px) scale(.6); opacity: 0; }
+  .mem, .race { grid-template-columns: 1fr; }
+  .scene { grid-template-columns: 1fr; text-align: center; }
+}
+.q .qt code { white-space: normal; }
+
+/* ---------- simple creational handout ---------- */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 1.2em 0; }
+.two > div { border: 1px solid var(--border); border-radius: 14px; padding: 16px; background: var(--surface); min-width: 0; }
+.two .q2 { font: 800 1.3rem var(--sans); margin: 4px 0; }
+.two .ans2 { font: 700 1rem var(--mono); color: var(--accent); }
+.two p { margin: .4em 0 0; color: var(--muted); font-size: .93rem; }
+
+.steps4 { counter-reset: s; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 1em 0; }
+.steps4 li { counter-increment: s; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface); min-width: 0; font-size: .92rem; }
+.steps4 li::before { content: "STEP " counter(s); display: block; font: 700 .68rem var(--mono); letter-spacing: .07em; color: var(--accent); margin-bottom: 4px; }
+.steps4.three { grid-template-columns: repeat(3, 1fr); }
+
+/* fill in the blanks */
+.blank pre { margin: 0; padding: 14px 16px; border-radius: 10px; background: var(--code-bg); color: var(--code-text); font: 14px/2 var(--mono); overflow-x: auto; white-space: pre; }
+.blank input.bl { font: 700 13.5px var(--mono); background: #2a3045; color: #ffcb6b; border: 0; border-bottom: 2px solid #ffcb6b; border-radius: 4px 4px 0 0; padding: 1px 4px; text-align: center; }
+.blank input.bl.ok { border-bottom-color: #5fd39a; color: #8be0ad; background: rgba(95, 211, 154, .15); }
+.blank input.bl.no { border-bottom-color: #ff6b6b; color: #ff9a8f; background: rgba(255, 107, 107, .15); }
+.blank .res { font-weight: 700; }
+
+@media (max-width: 760px) {
+  .two, .steps4, .steps4.three { grid-template-columns: 1fr; }
+}
+
+
+/* ---------- enums & records handout ---------- */
+.vs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.vs2 > div { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--bg); min-width: 0; }
+.vs2 h5 { margin: 0 0 6px; font: 700 .78rem var(--mono); letter-spacing: .05em; color: var(--muted); }
+.vs2 .call { font: 600 .9rem var(--mono); margin-bottom: 8px; word-break: break-all; }
+.verdict { font: 700 .95rem var(--sans); padding: 8px 10px; border-radius: 8px; animation: drop .3s ease both; }
+.verdict.ok { background: var(--good-soft); color: var(--good); }
+.verdict.silent { background: var(--warn-soft); color: var(--warn); }
+.verdict.err { background: var(--bad-soft); color: var(--bad); }
+
+/* traffic light */
+.tl-wrap { display: grid; grid-template-columns: 110px 1fr; gap: 20px; align-items: center; }
+.tl { width: 90px; padding: 12px; border-radius: 22px; background: #2b2f3a; display: flex; flex-direction: column; gap: 10px; align-items: center; box-shadow: inset 0 0 0 3px #1c1f27; }
+.tl i { width: 56px; height: 56px; border-radius: 50%; background: #444955; transition: background .3s, box-shadow .3s; }
+.tl i.on.RED { background: #ff4d4d; box-shadow: 0 0 22px #ff4d4d; }
+.tl i.on.YELLOW { background: #ffc531; box-shadow: 0 0 22px #ffc531; }
+.tl i.on.GREEN { background: #3ddc84; box-shadow: 0 0 22px #3ddc84; }
+.tl-info .big2 { font: 800 1.6rem var(--mono); }
+.tl-info .adv { font: 700 1.1rem var(--sans); margin: 4px 0 10px; }
+.tl-bar { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; margin: 6px 0 10px; }
+.tl-bar i { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; }
+
+/* line counter */
+.lc-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+.lc-nums > div { border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; background: var(--bg); text-align: center; }
+.lc-nums .n { font: 800 2.2rem var(--mono); }
+.lc-nums .bad .n { color: var(--bad); } .lc-nums .good .n { color: var(--good); }
+.lc-code { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.lc-code > div { min-width: 0; }
+.lc-code .code pre { max-height: 360px; overflow-y: auto; }
+
+/* record playground */
+.pg-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 6px 0; }
+.pg-row input[type=number] { width: 70px; }
+.pg-table { width: 100%; border-collapse: collapse; margin-top: 10px; font: 13.5px var(--mono); }
+.pg-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); }
+.pg-table td:first-child { color: var(--muted); width: 45%; }
+.pg-table .t { color: var(--good); font-weight: 700; } .pg-table .f { color: var(--bad); font-weight: 700; }
+
+/* order board */
+.ob-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ob-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+.ocard { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--surface); animation: pop2 .4s ease both; min-width: 0; }
+.ocard .rec { font: 600 .78rem var(--mono); color: var(--muted); word-break: break-word; }
+.ocard .who { font-weight: 700; margin: 4px 0; }
+.ocard .st { display: inline-block; font: 700 .7rem var(--mono); padding: 2px 8px; border-radius: 5px; letter-spacing: .05em; }
+.st.WAITING { background: var(--warn-soft); color: var(--warn); } .st.PREPARING { background: var(--accent-soft); color: var(--accent); } .st.READY { background: var(--good-soft); color: var(--good); }
+.ocard .obj { font: 600 .7rem var(--mono); color: var(--muted); }
+.ocard .row { margin-top: 8px; }
+@keyframes pop2 { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 760px) {
+  .vs2, .lc-nums, .lc-code, .tl-wrap { grid-template-columns: 1fr; }
+}
+
+.q .qt code { white-space: normal; }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="topbar">
+  <button class="iconbtn" id="tocToggle" aria-label="Open table of contents">☰ Contents</button>
+  <div class="crumb"><b>Advanced OOP</b> · Enums &amp; Records</div>
+  <button class="iconbtn" id="themeBtn" title="Toggle light/dark theme">Theme</button>
+  <button class="iconbtn" onclick="window.print()" title="Print or save as PDF">⎙ Print</button>
+</div>
+
+<div class="layout">
+<nav class="toc" id="toc">
+  <div class="toc-title">Contents</div>
+  <a href="#intro">Overview</a>
+  <a href="#why">1 · Two small problems</a>
+  <a href="#enum">2 · Enums: a fixed list of choices</a>
+  <a href="#enum-more">3 · Enums with data and methods</a>
+  <a href="#record">4 · Records: data classes in one line</a>
+  <a href="#record-more">5 · More about records</a>
+  <a href="#together">6 · Enums + records together</a>
+  <a href="#which">7 · Enum, record or normal class?</a>
+  <a href="#practice">8 · Practice</a>
+  <a href="#quiz">9 · Quick quiz</a>
+  <a href="#cheat">10 · Summary</a>
+</nav>
+
+<main>
+<!-- ========================= HERO ========================= -->
+<header class="hero" id="intro">
+  <div class="kicker">Advanced Object-Oriented Programming</div>
+  <h1>Enums &amp; Records</h1>
+  <p class="lede">Two special kinds of classes that make Java code <b>shorter</b> and <b>safer</b>. An <b>enum</b> is a fixed list of choices. A <b>record</b> is a small box for data. Lots of small examples, and things to click.</p>
+  <div class="meta">
+    <span class="pill">Java 17+</span>
+    <span class="pill">You need: classes, constructors, <code>if</code>, loops</span>
+    <span class="pill">Interactive: 9 widgets</span>
+    <span class="pill">Works offline</span>
+  </div>
+</header>
+
+<div class="big-idea"><span class="lbl">Today in two sentences</span>
+  <b>Enum:</b> when a value can only be one of a <b>fixed list</b> (days, sizes, colours), let Java know the list, so mistakes become compile errors.<br>
+  <b>Record:</b> when a class only <b>holds data</b>, write it in <b>one line</b> and let Java write the rest.
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">After this lecture you should be able to…</h3>
+  <ol class="goals">
+    <li>Explain why enums are safer than <code>String</code>s or <code>int</code>s for fixed choices.</li>
+    <li>Write an enum, use it in <code>if</code> and <code>switch</code>, and loop over its values.</li>
+    <li>Give an enum fields and methods (like a price for each coffee size).</li>
+    <li>Write a record, and explain what Java gives you for free.</li>
+    <li>Decide when to use an enum, a record, or a normal class.</li>
+  </ol>
+</div>
+
+<!-- ========================= 1. WHY ========================= -->
+<section class="chapter" id="why">
+  <span class="secnum">§1</span>
+  <h2>Two small problems</h2>
+
+  <h3>Problem 1: "magic strings"</h3>
+  <p>Let's store the day of the week as a <code>String</code>:</p>
+<script type="text/x-java" data-title="StringDays.java">
+static boolean isWeekend(String day) {
+    return day.equals("SATURDAY") || day.equals("SUNDAY");
+}
+
+System.out.println(isWeekend("SUNDAY"));
+System.out.println(isWeekend("Sunday"));     // lowercase letters
+System.out.println(isWeekend("SUNDYA"));     // a typo
+System.out.println(isWeekend("PIZZA"));      // nonsense
+</script>
+<script type="text/x-console">true
+false
+false
+false</script>
+  <p>Only the first one is "right". <code>"Sunday"</code> and <code>"SUNDYA"</code> are mistakes, but Java <b>can't see</b> them: a <code>String</code> can hold <b>anything</b>. The program just gives a wrong answer, quietly. Even <code>"PIZZA"</code> is accepted as a day!</p>
+
+  <div class="analogy">
+    <div>
+      <span class="tag imp">STRING</span>
+      <h4>A free-text answer</h4>
+      <p>"Write your favourite day: ______". People write "sunday", "Sun.", "SUNDYA", "pazar"… and you have to check them all.</p>
+    </div>
+    <div>
+      <span class="tag dec">ENUM</span>
+      <h4>A multiple-choice question</h4>
+      <p>"Choose: ○ Monday ○ Tuesday … ○ Sunday". There are only 7 possible answers, and a wrong one is <b>impossible</b>.</p>
+    </div>
+  </div>
+
+  <h3>Problem 2: a lot of code for a little data</h3>
+  <p>A point on a map has just two numbers, <code>x</code> and <code>y</code>. But a "proper" Java class for it needs a constructor, getters, <code>equals</code>, <code>hashCode</code> and <code>toString</code>:</p>
+<script type="text/x-java" data-title="Point.java (a normal class: about 30 lines)">
+import java.util.Objects;
+
+class Point {
+    private final int x;
+    private final int y;
+
+    Point(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    int getX() { return x; }
+    int getY() { return y; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Point)) return false;
+        Point other = (Point) o;
+        return x == other.x && y == other.y;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);
+    }
+
+    @Override
+    public String toString() {
+        return "Point[x=" + x + ", y=" + y + "]";
+    }
+}
+</script>
+<script type="text/x-java" data-title="Point.java (a record: 1 line!)">
+record Point(int x, int y) { }
+</script>
+  <p>Both do the same job. That second one is a <b>record</b>. We'll see how it works in §4.</p>
+</section>
+
+<!-- ========================= 2. ENUM ========================= -->
+<section class="chapter" id="enum">
+  <span class="secnum">§2</span>
+  <h2>Enums: a fixed list of choices</h2>
+
+  <div class="rule"><div class="L" style="font-size:2rem">EN</div><div class="t">An <code>enum</code> is a type with a <u>fixed list</u> of possible values, written in CAPITALS.<small>The name comes from "<b>enum</b>eration", which means a list of things. Each value in the list is called an <b>enum constant</b>.</small></div></div>
+
+<script type="text/x-java" data-title="Day.java">
+enum Day {
+    MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY
+}
+</script>
+<script type="text/x-java" data-title="Main.java">
+static boolean isWeekend(Day day) {
+    return day == Day.SATURDAY || day == Day.SUNDAY;      // compare enums with ==
+}
+
+Day today = Day.SUNDAY;
+System.out.println(today);
+System.out.println(isWeekend(today));
+System.out.println(isWeekend(Day.MONDAY));
+</script>
+<script type="text/x-console">SUNDAY
+true
+false</script>
+  <p>Now <code>isWeekend</code> takes a <code>Day</code>, not a <code>String</code>. You can only give it one of the 7 days. A typo is caught <b>before the program even runs</b>:</p>
+<script type="text/x-java" data-title="Typo.java">
+Day d = Day.SUNDYA;      //!!
+</script>
+<script type="text/x-console" data-title="Compiler output"><span class="err">error: cannot find symbol
+  symbol:   variable SUNDYA
+  location: class Day</span></script>
+
+  <div class="widget" id="w-typo">
+    <div class="whead"><span class="badge">Interactive</span><h4>String vs enum: who catches the mistake?</h4></div>
+    <div class="wbody">
+      <p class="hint">Type a day (or click one), and compare the two versions.</p>
+      <div class="row">
+        <button class="btn sm" data-day="SUNDAY">SUNDAY</button>
+        <button class="btn sm" data-day="Sunday">Sunday</button>
+        <button class="btn sm" data-day="SUNDYA">SUNDYA</button>
+        <button class="btn sm" data-day="PIZZA">PIZZA</button>
+        <button class="btn sm" data-day="MONDAY">MONDAY</button>
+        <input type="text" id="dayIn" value="SUNDAY" style="width:130px">
+      </div>
+      <div class="vs2">
+        <div><h5>STRING VERSION</h5><div class="call" id="strCall"></div><div id="strRes"></div></div>
+        <div><h5>ENUM VERSION</h5><div class="call" id="enCall"></div><div id="enRes"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Useful things every enum can do</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Code</th><th>Result</th><th>Meaning</th></tr>
+    <tr><td><code>Day.values()</code></td><td>all 7 days</td><td>an array with every constant, in order</td></tr>
+    <tr><td><code>Day.FRIDAY.name()</code></td><td><code>"FRIDAY"</code></td><td>the name as a <code>String</code></td></tr>
+    <tr><td><code>Day.FRIDAY.ordinal()</code></td><td><code>4</code></td><td>the position in the list (starts at <b>0</b>!)</td></tr>
+    <tr><td><code>Day.valueOf("TUESDAY")</code></td><td><code>Day.TUESDAY</code></td><td>turns text into the constant (error if no such constant)</td></tr>
+  </table></div>
+<script type="text/x-java" data-title="EnumTools.java">
+for (Day d : Day.values()) {          // loop over all the days
+    System.out.print(d + " ");
+}
+System.out.println();
+System.out.println(Day.FRIDAY.ordinal());
+System.out.println(Day.FRIDAY.name());
+System.out.println(Day.valueOf("TUESDAY"));
+Day bad = Day.valueOf("PIZZA");
+</script>
+<script type="text/x-console">MONDAY TUESDAY WEDNESDAY THURSDAY FRIDAY SATURDAY SUNDAY
+4
+FRIDAY
+TUESDAY
+<span class="err">Exception in thread "main" java.lang.IllegalArgumentException: No enum constant Day.PIZZA</span></script>
+  <div class="callout warn"><span class="ttl">You can't create new enum values</span>
+    The list is fixed. <code>new Day()</code> doesn't compile (<code>error: enum classes may not be instantiated</code>). Remember the enum singleton from the last lecture? It works exactly because of this rule.
+  </div>
+
+  <h3>Enums and <code>switch</code></h3>
+  <p>Enums and <code>switch</code> are best friends. Here's a traffic light:</p>
+<script type="text/x-java" data-title="TrafficLight.java">
+enum TrafficLight { RED, YELLOW, GREEN }
+
+static String advice(TrafficLight light) {
+    return switch (light) {
+        case RED    -> "Stop!";
+        case YELLOW -> "Get ready...";
+        case GREEN  -> "Go!";
+    };
+}
+
+System.out.println(advice(TrafficLight.RED));
+System.out.println(advice(TrafficLight.GREEN));
+</script>
+<script type="text/x-console">Stop!
+Go!</script>
+  <p>Inside the <code>case</code>, you write just <code>RED</code>, not <code>TrafficLight.RED</code>. And here's a nice bonus: if you <b>forget a case</b>, Java tells you!</p>
+<script type="text/x-java" data-title="Forgot.java">
+return switch (light) {
+    case RED   -> "Stop!";
+    case GREEN -> "Go!";                // forgot YELLOW  //!!
+};
+</script>
+<script type="text/x-console" data-title="Compiler output"><span class="err">error: the switch expression does not cover all possible input values</span></script>
+  <p class="small muted">This <code>switch (...) { case X -&gt; ... }</code> form (a "switch expression") exists since Java 14. With a <code>String</code>, Java could never check that you covered every case, because there are infinitely many strings.</p>
+</section>
+
+<!-- ========================= 3. ENUM MORE ========================= -->
+<section class="chapter" id="enum-more">
+  <span class="secnum">§3</span>
+  <h2>Enums with data and methods</h2>
+  <p>An enum is a <b>class</b>, so it can have <b>fields</b>, a <b>constructor</b> and <b>methods</b>. Each constant can carry its own data.</p>
+
+  <h3>Example: coffee sizes with a volume and a price</h3>
+<script type="text/x-java" data-title="CoffeeSize.java">
+enum CoffeeSize {
+    SMALL(250, 50),                      // each constant calls the constructor  //>>
+    MEDIUM(350, 60),   //>>
+    LARGE(450, 70);                      // note the ; after the last constant  //>>
+
+    private final int ml;
+    private final int price;
+
+    CoffeeSize(int ml, int price) {      // the constructor (always private)
+        this.ml = ml;
+        this.price = price;
+    }
+
+    int getMl()    { return ml; }
+    int getPrice() { return price; }
+}
+</script>
+<script type="text/x-java" data-title="Main.java">
+CoffeeSize s = CoffeeSize.MEDIUM;
+System.out.println(s + ": " + s.getMl() + " ml, " + s.getPrice() + " TL");
+
+for (CoffeeSize size : CoffeeSize.values()) {
+    System.out.println(size + " costs " + size.getPrice() + " TL");
+}
+</script>
+<script type="text/x-console">MEDIUM: 350 ml, 60 TL
+SMALL costs 50 TL
+MEDIUM costs 60 TL
+LARGE costs 70 TL</script>
+  <p>The price of a size now lives <b>inside</b> the size. No <code>if (size.equals("LARGE")) price = 70;</code> scattered around the program.</p>
+
+  <h3>Example: days that know if they're the weekend</h3>
+<script type="text/x-java" data-title="Day.java (with a method)">
+enum Day {
+    MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY;
+
+    boolean isWeekend() {
+        return this == SATURDAY || this == SUNDAY;
+    }
+}
+
+System.out.println(Day.SATURDAY.isWeekend());
+System.out.println(Day.WEDNESDAY.isWeekend());
+</script>
+<script type="text/x-console">true
+false</script>
+
+  <h3>Example: a traffic light that knows what comes next</h3>
+<script type="text/x-java" data-title="TrafficLight.java (with data and a method)">
+enum TrafficLight {
+    RED(30), GREEN(25), YELLOW(5);
+
+    private final int seconds;
+
+    TrafficLight(int seconds) { this.seconds = seconds; }
+
+    int getSeconds() { return seconds; }
+
+    TrafficLight next() {
+        return switch (this) {
+            case RED    -> GREEN;
+            case GREEN  -> YELLOW;
+            case YELLOW -> RED;
+        };
+    }
+}
+
+TrafficLight light = TrafficLight.RED;
+for (int i = 0; i < 4; i++) {
+    System.out.println(light + " for " + light.getSeconds() + " seconds");
+    light = light.next();
+}
+</script>
+<script type="text/x-console">RED for 30 seconds
+GREEN for 25 seconds
+YELLOW for 5 seconds
+RED for 30 seconds</script>
+
+  <div class="widget" id="w-light">
+    <div class="whead"><span class="badge">Interactive</span><h4>Drive the traffic light</h4></div>
+    <div class="wbody">
+      <div class="tl-wrap">
+        <div class="tl" id="tl"><i class="RED"></i><i class="YELLOW"></i><i class="GREEN"></i></div>
+        <div class="tl-info">
+          <div class="big2" id="tlName">RED</div>
+          <div class="adv" id="tlAdv"></div>
+          <div class="small muted" id="tlSec"></div>
+          <div class="tl-bar"><i id="tlBar"></i></div>
+          <div class="row">
+            <button class="btn primary" id="tlNext">light = light.next()</button>
+            <button class="btn" id="tlAuto">▶ Auto (fast)</button>
+          </div>
+        </div>
+      </div>
+      <div id="tlCode" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="widget" id="w-explore">
+    <div class="whead"><span class="badge">Interactive</span><h4>Enum explorer: look inside an enum</h4></div>
+    <div class="wbody">
+      <div class="row"><label class="inline">Enum: <select id="exSel"><option value="Day">Day</option><option value="CoffeeSize" selected>CoffeeSize</option><option value="TrafficLight">TrafficLight</option></select></label></div>
+      <div class="tablewrap" id="exTable"></div>
+      <p class="small muted" style="margin-bottom:0">Every row is one constant. <code>ordinal()</code> is its position (from 0), and the other columns come from the fields and methods we wrote.</p>
+    </div>
+  </div>
+
+  <div class="callout info"><span class="ttl">Good to know</span>
+    <ul style="margin:.3em 0 0">
+      <li>Compare enums with <code>==</code>. Each constant exists exactly once, so <code>==</code> is safe (and <code>equals</code> works too).</li>
+      <li>Constants are written in <code>CAPITALS</code>, like other constants in Java.</li>
+      <li>Java has many built-in enums, for example <code>java.time.DayOfWeek</code> and <code>java.time.Month</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========================= 4. RECORD ========================= -->
+<section class="chapter" id="record">
+  <span class="secnum">§4</span>
+  <h2>Records: data classes in one line</h2>
+
+  <div class="rule"><div class="L" style="font-size:2rem">RE</div><div class="t">A <code>record</code> is a class whose job is to <u>hold some data</u>. You list the data once, and Java writes the boring parts for you.<small>Records exist since Java 16. The data inside a record can't be changed after it's created (it is <b>immutable</b>).</small></div></div>
+
+  <div class="analogy">
+    <div>
+      <span class="tag dec">EVERYDAY LIFE</span>
+      <h4>A student ID card</h4>
+      <p>It just shows some facts: name, number, department. You don't "do" anything with it, and you don't scribble on it. If something changes, you get a <b>new</b> card.</p>
+    </div>
+    <div>
+      <span class="tag dec">IN JAVA</span>
+      <h4>A record</h4>
+      <p><code>record Student(String name, int grade) { }</code> is a little "card" with a name and a grade. Java creates everything needed to read and compare it.</p>
+    </div>
+  </div>
+
+<script type="text/x-java" data-title="Records.java">
+record Point(int x, int y) { }
+
+record Student(String name, int grade) { }
+
+record Book(String title, String author, int pages) { }
+</script>
+<script type="text/x-java" data-title="Main.java">
+Point p = new Point(3, 4);
+System.out.println(p);                    // toString for free
+System.out.println(p.x() + " " + p.y());  // accessors: x(), not getX()
+
+Student s = new Student("Ayşe", 85);
+System.out.println(s.name() + " has " + s.grade());
+System.out.println(s);
+
+Book b = new Book("Clean Code", "Robert C. Martin", 464);
+System.out.println(b.title() + ", " + b.pages() + " pages");
+</script>
+<script type="text/x-console">Point[x=3, y=4]
+3 4
+Ayşe has 85
+Student[name=Ayşe, grade=85]
+Clean Code, 464 pages</script>
+
+  <h3>What do you get for free?</h3>
+  <div class="tablewrap"><table>
+    <tr><th>You write</th><th>Java creates</th><th>Example</th></tr>
+    <tr><td rowspan="5"><code>record Point(int x, int y) { }</code></td><td>private final fields</td><td><code>x</code>, <code>y</code></td></tr>
+    <tr><td>a constructor</td><td><code>new Point(3, 4)</code></td></tr>
+    <tr><td>accessor methods (no <code>get</code>!)</td><td><code>p.x()</code>, <code>p.y()</code></td></tr>
+    <tr><td>a nice <code>toString()</code></td><td><code>Point[x=3, y=4]</code></td></tr>
+    <tr><td><code>equals()</code> and <code>hashCode()</code></td><td>two points with the same x and y are equal</td></tr>
+  </table></div>
+  <div class="callout warn"><span class="ttl">Common mistake</span>
+    The accessor is <code>p.x()</code>, <b>not</b> <code>p.getX()</code>. Records use the field name as the method name.
+  </div>
+
+  <div class="widget" id="w-lines">
+    <div class="whead"><span class="badge">Interactive</span><h4>Normal class vs record: count the lines</h4></div>
+    <div class="wbody">
+      <div class="row"><label class="inline">Number of fields: <input type="range" id="lcN" min="1" max="6" value="2" style="width:170px"> <b id="lcNV">2</b></label></div>
+      <div class="lc-nums">
+        <div class="bad"><div class="small muted">normal class</div><div class="n" id="lcClass"></div><div class="small muted">lines</div></div>
+        <div class="good"><div class="small muted">record</div><div class="n" id="lcRec"></div><div class="small muted">line</div></div>
+      </div>
+      <div class="lc-code"><div id="lcClassCode"></div><div id="lcRecCode"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= 5. RECORD MORE ========================= -->
+<section class="chapter" id="record-more">
+  <span class="secnum">§5</span>
+  <h2>More about records</h2>
+
+  <h3>1. Records are compared by their values</h3>
+<script type="text/x-java" data-title="Equality.java">
+Point a = new Point(1, 2);
+Point c = new Point(1, 2);
+System.out.println(a.equals(c));          // same values -> equal
+System.out.println(a == c);               // but two different objects
+
+class PlainPoint {                        // a normal class without equals()
+    int x, y;
+    PlainPoint(int x, int y) { this.x = x; this.y = y; }
+}
+PlainPoint pa = new PlainPoint(1, 2);
+PlainPoint pc = new PlainPoint(1, 2);
+System.out.println(pa.equals(pc));        // normal class: false!
+</script>
+<script type="text/x-console">true
+false
+false</script>
+  <p>A normal class only says "equal" if it's the <b>same object</b>, unless you write <code>equals()</code> yourself. A record compares the <b>values</b> automatically, which is almost always what you want for data.</p>
+
+  <h3>2. Records can't be changed</h3>
+<script type="text/x-java" data-title="Immutable.java">
+Point p = new Point(3, 4);
+p.x = 10;            //!!
+</script>
+<script type="text/x-console" data-title="Compiler output"><span class="err">error: x has private access in Point</span></script>
+  <p>There are no setters either. To "change" a record, you make a <b>new</b> one. You can add a method for that:</p>
+<script type="text/x-java" data-title="MoveRight.java">
+record Point(int x, int y) {
+
+    Point moveRight() {                    // records can't change...
+        return new Point(x + 1, y);        // ...so we return a NEW point
+    }
+}
+
+Point p = new Point(0, 0);
+Point q = p.moveRight().moveRight();
+System.out.println(p + " -> " + q);
+</script>
+<script type="text/x-console">Point[x=0, y=0] -> Point[x=2, y=0]</script>
+  <p><code>p</code> didn't change. That's a good thing: if you give a <code>Point</code> to another method, you know it will come back the same. (Remember "Don't change, make new" from the functional programming lecture.)</p>
+
+  <div class="widget" id="w-play">
+    <div class="whead"><span class="badge">Interactive</span><h4>Record playground</h4></div>
+    <div class="wbody">
+      <div class="pg-row">
+        <span><code>Point a = new Point(</code><input type="number" id="ax" value="1">, <input type="number" id="ay" value="2"><code>);</code></span>
+      </div>
+      <div class="pg-row">
+        <span><code>Point b = new Point(</code><input type="number" id="bx" value="1">, <input type="number" id="by" value="2"><code>);</code></span>
+      </div>
+      <div class="row">
+        <button class="btn sm" id="pgMove">a = a.moveRight();</button>
+        <button class="btn sm" id="pgSet">try: a.x = 10;</button>
+      </div>
+      <table class="pg-table" id="pgTable"></table>
+      <div class="log" id="pgMsg" style="margin-top:10px"><span class="muted">Change the numbers and watch the results.</span></div>
+    </div>
+  </div>
+
+  <h3>3. Records can check their data</h3>
+  <p>You can add a <b>compact constructor</b>: a block that runs when the record is created, without repeating the parameters. It's the perfect place to <b>throw an exception</b> for bad data (remember our exceptions lecture):</p>
+<script type="text/x-java" data-title="Student.java (with validation)">
+record Student(String name, int grade) {
+
+    Student {                                         // compact constructor: checks the values  //>>
+        if (grade < 0 || grade > 100) {
+            throw new IllegalArgumentException("Grade must be 0-100, got " + grade);
+        }
+    }
+}
+
+Student ok = new Student("Can", 90);
+System.out.println(ok);
+Student bad = new Student("Elif", 150);
+</script>
+<script type="text/x-console">Student[name=Can, grade=90]
+<span class="err">Exception in thread "main" java.lang.IllegalArgumentException: Grade must be 0-100, got 150</span></script>
+
+  <h3>4. Records can have methods</h3>
+<script type="text/x-java" data-title="Rectangle.java">
+record Rectangle(double width, double height) {
+
+    double area() {
+        return width * height;
+    }
+
+    boolean isSquare() {
+        return width == height;
+    }
+}
+
+Rectangle r = new Rectangle(3, 4);
+System.out.println(r.area());
+System.out.println(r.isSquare());
+</script>
+<script type="text/x-console">12.0
+false</script>
+
+  <div class="callout info"><span class="ttl">What records can NOT do</span>
+    <ul style="margin:.3em 0 0">
+      <li>Their fields can't change (no setters).</li>
+      <li>They can't <code>extends</code> another class. (They <b>can</b> <code>implements</code> interfaces.)</li>
+      <li>You can't add extra instance fields: the data is exactly the list in the parentheses.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========================= 6. TOGETHER ========================= -->
+<section class="chapter" id="together">
+  <span class="secnum">§6</span>
+  <h2>Enums + records together</h2>
+  <p>Enums and records work great as a team. Here's a tiny café order system: the <b>size</b> and the <b>status</b> are enums (fixed choices), and the <b>order</b> is a record (just data).</p>
+<script type="text/x-java" data-title="Cafe.java">
+enum CoffeeSize {
+    SMALL(50), MEDIUM(60), LARGE(70);
+
+    private final int price;
+    CoffeeSize(int price) { this.price = price; }
+    int getPrice() { return price; }
+}
+
+enum Status { WAITING, PREPARING, READY }
+
+record Order(String customer, CoffeeSize size, Status status) {
+
+    Order withStatus(Status newStatus) {
+        return new Order(customer, size, newStatus);     // a new order with a new status
+    }
+}
+</script>
+<script type="text/x-java" data-title="Main.java">
+List<Order> orders = List.of(
+        new Order("Ali", CoffeeSize.LARGE, Status.WAITING),
+        new Order("Ayşe", CoffeeSize.SMALL, Status.READY),
+        new Order("Can", CoffeeSize.MEDIUM, Status.WAITING));
+
+int total = 0;
+for (Order o : orders) {
+    System.out.println(o.customer() + ": " + o.size() + " (" + o.size().getPrice() + " TL) - " + o.status());
+    total += o.size().getPrice();
+}
+System.out.println("Total: " + total + " TL");
+
+Order first = orders.get(0);
+Order updated = first.withStatus(Status.PREPARING);
+System.out.println(first.status() + " -> " + updated.status());
+</script>
+<script type="text/x-console">Ali: LARGE (70 TL) - WAITING
+Ayşe: SMALL (50 TL) - READY
+Can: MEDIUM (60 TL) - WAITING
+Total: 180 TL
+WAITING -> PREPARING</script>
+
+  <div class="widget" id="w-orders">
+    <div class="whead"><span class="badge">Interactive</span><h4>The café order board</h4></div>
+    <div class="wbody">
+      <div class="ob-form">
+        <code>new Order(</code><input type="text" id="obName" value="Zeynep" style="width:110px"><code>,</code>
+        <code>CoffeeSize.</code><select id="obSize"><option>SMALL</option><option selected>MEDIUM</option><option>LARGE</option></select><code>, Status.WAITING)</code>
+        <button class="btn primary" id="obAdd">＋ add order</button>
+      </div>
+      <p class="small muted" style="margin:6px 0 0">The size is a dropdown because it's an enum: you <b>can't</b> pick a size that doesn't exist.</p>
+      <div class="ob-board" id="obBoard"></div>
+      <div class="row" style="margin-top:10px"><span>Total: <b id="obTotal">0 TL</b></span><span class="small muted" id="obCount"></span></div>
+      <div class="log" id="obMsg" style="margin-top:8px"><span class="muted">Press "next status" on an order. Watch the object number: a record never changes, so you get a <b>new</b> object.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= 7. WHICH ========================= -->
+<section class="chapter" id="which">
+  <span class="secnum">§7</span>
+  <h2>Enum, record or normal class?</h2>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Enum</th><th>Record</th><th>Normal class</th></tr>
+    <tr><td><b>Use it for…</b></td><td>a fixed list of choices</td><td>data that doesn't change</td><td>objects that change or have complex behaviour</td></tr>
+    <tr><td><b>Examples</b></td><td>days, sizes, colours, status</td><td>point, student card, book info</td><td>bank account, game player, shopping cart</td></tr>
+    <tr><td><b>Can I make new ones?</b></td><td>no, the list is fixed</td><td>yes, <code>new Point(1, 2)</code></td><td>yes</td></tr>
+    <tr><td><b>Can the data change?</b></td><td>usually no</td><td>no</td><td>yes</td></tr>
+  </table></div>
+
+  <div class="widget sorter" id="w-spot">
+    <div class="whead"><span class="badge">Interactive</span><h4>Which one fits?</h4></div>
+    <div class="wbody">
+      <div id="spotRows"></div>
+      <div class="row" style="margin-top:8px"><span>Score: <span class="score" id="spotScore">0</span></span><button class="btn sm" id="spotReset">Reset</button></div>
+    </div>
+  </div>
+
+  <div class="callout warn"><span class="ttl">When NOT to use an enum</span>
+    If the list can change <b>while the program is running</b>, or is decided by users (products in a shop, cities in a database, the names of students), it is <b>not</b> an enum. An enum is for lists that are fixed <b>when you write the code</b>.
+  </div>
+</section>
+
+<!-- ========================= 8. PRACTICE ========================= -->
+<section class="chapter" id="practice">
+  <span class="secnum">§8</span>
+  <h2>Practice</h2>
+
+  <h3>Fill in the blanks</h3>
+  <p>Type the missing word in each yellow box, then press <b>Check</b>.</p>
+
+  <div class="widget blank" id="w-blank1">
+    <div class="whead"><span class="badge">Interactive</span><h4>Complete the enum</h4></div>
+    <div class="wbody">
+      <pre id="blank1"></pre>
+      <div class="row" style="margin-top:10px"><button class="btn primary" data-check="1">Check</button><button class="btn sm" data-show="1">Show answers</button><span class="res" id="blank1res"></span></div>
+    </div>
+  </div>
+
+  <div class="widget blank" id="w-blank2">
+    <div class="whead"><span class="badge">Interactive</span><h4>Complete the record</h4></div>
+    <div class="wbody">
+      <pre id="blank2"></pre>
+      <div class="row" style="margin-top:10px"><button class="btn primary" data-check="2">Check</button><button class="btn sm" data-show="2">Show answers</button><span class="res" id="blank2res"></span></div>
+    </div>
+  </div>
+
+  <h3>Predict the output</h3>
+  <p>Write your guess first, <b>then</b> show the answer. They use the enums and records from this handout.</p>
+
+  <div class="predict">
+    <div class="ptitle">Question A</div>
+<script type="text/x-java">
+System.out.println(Day.FRIDAY.ordinal());
+</script>
+    <div class="row"><label class="inline">Your guess: <input type="text" class="guess" placeholder="write it here first" style="width:220px"></label><button class="btn sm reveal">Show answer</button></div>
+    <div class="ans" hidden><b>Answer:</b> <code>4</code> Counting starts at 0: MONDAY 0, TUESDAY 1, WEDNESDAY 2, THURSDAY 3, FRIDAY 4.</div>
+  </div>
+
+  <div class="predict">
+    <div class="ptitle">Question B</div>
+<script type="text/x-java">
+System.out.println(TrafficLight.YELLOW.next());
+</script>
+    <div class="row"><label class="inline">Your guess: <input type="text" class="guess" placeholder="write it here first" style="width:220px"></label><button class="btn sm reveal">Show answer</button></div>
+    <div class="ans" hidden><b>Answer:</b> <code>RED</code> After yellow comes red (look at the <code>next()</code> method).</div>
+  </div>
+
+  <div class="predict">
+    <div class="ptitle">Question C</div>
+<script type="text/x-java">
+Student s = new Student("Ali", 85);
+System.out.println(s);
+</script>
+    <div class="row"><label class="inline">Your guess: <input type="text" class="guess" placeholder="write it here first" style="width:220px"></label><button class="btn sm reveal">Show answer</button></div>
+    <div class="ans" hidden><b>Answer:</b> <code>Student[name=Ali, grade=85]</code> The record's automatic <code>toString()</code>.</div>
+  </div>
+
+  <div class="predict">
+    <div class="ptitle">Question D</div>
+<script type="text/x-java">
+System.out.println(new Point(1, 2).equals(new Point(1, 2)));
+System.out.println(new Point(1, 2) == new Point(1, 2));
+</script>
+    <div class="row"><label class="inline">Your guess: <input type="text" class="guess" placeholder="write it here first" style="width:220px"></label><button class="btn sm reveal">Show answer</button></div>
+    <div class="ans" hidden><b>Answer:</b> <code>true</code> then <code>false</code>. Same values, so <code>equals</code> is true. But they are two different objects, so <code>==</code> is false.</div>
+  </div>
+
+  <div class="predict">
+    <div class="ptitle">Question E (tricky!)</div>
+<script type="text/x-java">
+CoffeeSize size = CoffeeSize.valueOf("HUGE");
+System.out.println(size.getPrice());
+</script>
+    <div class="row"><label class="inline">Your guess: <input type="text" class="guess" placeholder="write it here first" style="width:220px"></label><button class="btn sm reveal">Show answer</button></div>
+    <div class="ans" hidden><b>Answer:</b> an error: <code>IllegalArgumentException: No enum constant CoffeeSize.HUGE</code>. There is no <code>HUGE</code> in the list.</div>
+  </div>
+
+  <h3>Small exercises</h3>
+  <details class="ex"><summary>Exercise 1: Seasons <span class="lvl easy">EASY</span></summary><div class="exbody">
+    <p>Write an enum <code>Season</code> with <code>WINTER, SPRING, SUMMER, AUTUMN</code> and a method <code>boolean isWarm()</code> (spring and summer are warm). Loop over all seasons and print them.</p>
+    <details class="sol"><summary>Show solution</summary><div class="solbody">
+<script type="text/x-java">
+enum Season {
+    WINTER, SPRING, SUMMER, AUTUMN;
+
+    boolean isWarm() {
+        return this == SPRING || this == SUMMER;
+    }
+}
+
+for (Season s : Season.values()) {
+    System.out.println(s + " warm? " + s.isWarm());
+}
+</script>
+<script type="text/x-console">WINTER warm? false
+SPRING warm? true
+SUMMER warm? true
+AUTUMN warm? false</script>
+    </div></details>
+  </div></details>
+
+  <details class="ex"><summary>Exercise 2: Coins <span class="lvl easy">EASY</span></summary><div class="exbody">
+    <p>Write an enum <code>Coin</code> for Turkish coins with their value in kuruş: <code>KURUS_5(5)</code>, <code>KURUS_10(10)</code>, <code>KURUS_25(25)</code>, <code>KURUS_50(50)</code>, <code>LIRA_1(100)</code>. Then add up a pocket with 1 lira, 50 kuruş and 25 kuruş.</p>
+    <details class="sol"><summary>Show solution</summary><div class="solbody">
+<script type="text/x-java">
+enum Coin {
+    KURUS_5(5), KURUS_10(10), KURUS_25(25), KURUS_50(50), LIRA_1(100);
+
+    private final int kurus;
+
+    Coin(int kurus) { this.kurus = kurus; }
+
+    int getKurus() { return kurus; }
+}
+
+List<Coin> pocket = List.of(Coin.LIRA_1, Coin.KURUS_50, Coin.KURUS_25);
+int total = 0;
+for (Coin c : pocket) {
+    total += c.getKurus();
+}
+System.out.println("Total: " + total + " kuruş");
+</script>
+<script type="text/x-console">Total: 175 kuruş</script>
+    </div></details>
+  </div></details>
+
+  <details class="ex"><summary>Exercise 3: A product record <span class="lvl easy">EASY</span></summary><div class="exbody">
+    <p>Write a record <code>Product(String name, double price)</code> with a method <code>priceWithTax()</code> that adds 20% tax.</p>
+    <details class="sol"><summary>Show solution</summary><div class="solbody">
+<script type="text/x-java">
+record Product(String name, double price) {
+
+    double priceWithTax() {
+        return price * 1.20;
+    }
+}
+
+Product p = new Product("Book", 100);
+System.out.println(p);
+System.out.println(p.priceWithTax());
+</script>
+<script type="text/x-console">Product[name=Book, price=100.0]
+120.0</script>
+    </div></details>
+  </div></details>
+
+  <details class="ex"><summary>Exercise 4: A record that checks its data <span class="lvl med">MEDIUM</span></summary><div class="exbody">
+    <p>Write a record <code>Temperature(double celsius)</code>. Nothing can be colder than −273.15 °C, so throw an <code>IllegalArgumentException</code> for smaller values. Use a compact constructor.</p>
+    <details class="sol"><summary>Show solution</summary><div class="solbody">
+<script type="text/x-java">
+record Temperature(double celsius) {
+
+    Temperature {
+        if (celsius < -273.15) {
+            throw new IllegalArgumentException("Colder than absolute zero: " + celsius);
+        }
+    }
+}
+
+System.out.println(new Temperature(21.5));
+new Temperature(-300);
+</script>
+<script type="text/x-console">Temperature[celsius=21.5]
+<span class="err">Exception in thread "main" java.lang.IllegalArgumentException: Colder than absolute zero: -300.0</span></script>
+    </div></details>
+  </div></details>
+
+  <details class="ex"><summary>Exercise 5: A bookshelf (enum + record) <span class="lvl med">MEDIUM</span></summary><div class="exbody">
+    <p>Make an enum <code>Genre { FANTASY, SCIENCE, HISTORY }</code> and a record <code>Book(String title, Genre genre, int pages)</code>. Put four books in a list, then print the titles of the fantasy books and their total number of pages.</p>
+    <details class="sol"><summary>Show solution</summary><div class="solbody">
+<script type="text/x-java">
+enum Genre { FANTASY, SCIENCE, HISTORY }
+
+record Book(String title, Genre genre, int pages) { }
+
+List<Book> shelf = List.of(
+        new Book("The Hobbit", Genre.FANTASY, 310),
+        new Book("A Brief History of Time", Genre.SCIENCE, 212),
+        new Book("Dune", Genre.FANTASY, 412),
+        new Book("Sapiens", Genre.HISTORY, 443));
+
+int fantasyPages = 0;
+for (Book b : shelf) {
+    if (b.genre() == Genre.FANTASY) {
+        System.out.println(b.title());
+        fantasyPages += b.pages();
+    }
+}
+System.out.println("Fantasy pages: " + fantasyPages);
+</script>
+<script type="text/x-console">The Hobbit
+Dune
+Fantasy pages: 722</script>
+    </div></details>
+  </div></details>
+</section>
+
+<!-- ========================= 9. QUIZ ========================= -->
+<section class="chapter" id="quiz">
+  <span class="secnum">§9</span>
+  <h2>Quick quiz</h2>
+  <p>8 easy questions. You get the answer right away.</p>
+  <div class="quizwrap">
+  <div id="quizBox"></div>
+  <div class="quizbar"><span>Score: <span class="score" id="quizScore">0</span> <span class="muted small" id="quizDone"></span></span><button class="btn sm" id="quizReset">Restart quiz</button></div>
+  </div>
+</section>
+
+<!-- ========================= 10. SUMMARY ========================= -->
+<section class="chapter" id="cheat">
+  <span class="secnum">§10</span>
+  <h2>Summary</h2>
+  <div class="cheat">
+    <div class="cs"><h5>Enum basics</h5><pre>enum Day { MONDAY, TUESDAY, ... }
+
+Day d = Day.MONDAY;
+d == Day.MONDAY        // compare with ==
+Day.values()           // all constants
+d.name()   d.ordinal() // "MONDAY", 0
+Day.valueOf("MONDAY")</pre></div>
+    <div class="cs"><h5>Enum with data</h5><pre>enum CoffeeSize {
+  SMALL(50), MEDIUM(60), LARGE(70);
+  private final int price;
+  CoffeeSize(int price) {
+    this.price = price;
+  }
+  int getPrice() { return price; }
+}</pre></div>
+    <div class="cs"><h5>Record</h5><pre>record Student(String name, int grade) { }
+
+new Student("Ali", 85)
+s.name()   s.grade()   // no "get"
+toString, equals, hashCode: free
+can't change → make a new one
+Student { if (...) throw ...; }</pre></div>
+    <div class="cs"><h5>Which one?</h5><pre>fixed list of choices → enum
+data that doesn't change → record
+changes / complex behaviour
+                  → normal class</pre></div>
+  </div>
+
+  <details class="teacher"><summary>Teacher's notes: suggested flow for a 50-minute class</summary>
+    <ul>
+      <li><b>5 min · §1</b> Show the <code>"SUNDYA"</code> bug, then the long <code>Point</code> class next to the one-line record. "Today we fix both."</li>
+      <li><b>10 min · §2</b> Multiple-choice vs free-text analogy. The <code>Day</code> enum, then the "who catches the mistake?" widget: try <code>Sunday</code>, <code>SUNDYA</code> and <code>PIZZA</code>. Show <code>values()</code> and the switch with a forgotten case.</li>
+      <li><b>10 min · §3</b> <code>CoffeeSize</code> with prices, then the traffic light widget (press Auto) and the enum explorer.</li>
+      <li><b>12 min · §4–5</b> Student ID card analogy. Records: what you get for free (line-count slider to 6 fields), <code>x()</code> not <code>getX()</code>, the playground (<code>equals</code> vs <code>==</code>, try <code>a.x = 10</code>), the compact constructor (link to exceptions).</li>
+      <li><b>7 min · §6–7</b> Café order board: add orders, press "next status", point at the object number. Then the "which one fits?" vote.</li>
+      <li><b>6 min · §8</b> The two fill-in-the-blank widgets together. Predict-the-output, exercises and the quiz as homework.</li>
+    </ul>
+  </details>
+
+  <div class="footer">
+    Advanced Object-Oriented Programming · Enums &amp; Records.<br>
+    All Java examples run on Java 17 or newer and were compiled and run before publishing.
+  </div>
+</section>
+</main>
+</div>
+<script>
+(function () {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/* =========================================================
+   Syntax highlighting & code blocks
+   ========================================================= */
+const KW = new Set(("abstract assert boolean break byte case catch char class const continue default do double else enum " +
+  "extends final finally float for if implements import instanceof int interface long native new package private protected " +
+  "public return short static strictfp super switch synchronized this throw throws transient try void volatile while var " +
+  "record true false null yield").split(" "));
+const TOK = /(\/\/.*$|\/\*.*?\*\/)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])')|(@[A-Za-z]\w*)|(\b\d+(?:\.\d+)?[LlDdFf]?\b)|(->|::)|([A-Za-z_$][\w$]*)/g;
+
+function hlLine(line) {
+  let out = "", last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(line))) {
+    out += esc(line.slice(last, m.index));
+    const t = m[0];
+    if (m[1]) out += '<span class="tok-c">' + esc(t) + "</span>";
+    else if (m[2] || m[3]) out += '<span class="tok-s">' + esc(t) + "</span>";
+    else if (m[4]) out += '<span class="tok-a">' + esc(t) + "</span>";
+    else if (m[5]) out += '<span class="tok-n">' + esc(t) + "</span>";
+    else if (m[6]) out += '<span class="tok-o">' + esc(t) + "</span>";
+    else {
+      const rest = line.slice(TOK.lastIndex);
+      if (KW.has(t)) out += '<span class="tok-k">' + t + "</span>";
+      else if (/^[A-Z]/.test(t)) out += '<span class="tok-t">' + t + "</span>";
+      else if (/^\s*\(/.test(rest)) out += '<span class="tok-m">' + t + "</span>";
+      else out += t;
+    }
+    last = TOK.lastIndex;
+  }
+  return out + esc(line.slice(last));
+}
+
+function dedent(src) {
+  let lines = src.replace(/\t/g, "    ").split("\n");
+  while (lines.length && !lines[0].trim()) lines.shift();
+  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+  const ind = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
+  return lines.map(l => l.slice(isFinite(ind) ? ind : 0));
+}
+
+const RAW = [];
+function codeHTML(src, title) {
+  const lines = dedent(src);
+  const clean = [];
+  const body = lines.map(l => {
+    let cls = "";
+    const mk = l.match(/\s*\/\/(!!|\+\+|>>|~~)\s*$/);
+    if (mk) {
+      cls = mk[1] === "!!" ? " bad" : mk[1] === "++" ? " good" : mk[1] === "~~" ? " mod" : " hl";
+      l = l.slice(0, mk.index);
+    }
+    clean.push(l);
+    return '<span class="ln' + cls + '">' + (hlLine(l) || " ") + "</span>";
+  }).join("");
+  RAW.push(clean.join("\n"));
+  return '<div class="code"><div class="codehead"><span><span class="dots"><i></i><i></i><i></i></span>' +
+    esc(title || "Java") + '</span><button class="copybtn" data-raw="' + (RAW.length - 1) + '">Copy</button></div><pre><code>' +
+    body + "</code></pre></div>";
+}
+function consoleHTML(html, title) {
+  const lines = dedent(html).join("\n");
+  return '<div class="console"><div class="codehead">' + esc(title || "Output") + "</div><pre>" + lines + "</pre></div>";
+}
+function renderScripts(root) {
+  $$('script[type="text/x-java"], script[type="text/x-console"]', root).forEach(sc => {
+    const wrap = document.createElement("div");
+    wrap.innerHTML = sc.type === "text/x-java" ? codeHTML(sc.textContent, sc.dataset.title) : consoleHTML(sc.textContent, sc.dataset.title);
+    sc.replaceWith(wrap.firstElementChild);
+  });
+}
+renderScripts(document);
+
+document.addEventListener("click", e => {
+  const b = e.target.closest(".copybtn");
+  if (!b) return;
+  const text = RAW[+b.dataset.raw];
+  const done = () => { b.textContent = "Copied ✓"; setTimeout(() => (b.textContent = "Copy"), 1400); };
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch (_) {}
+    ta.remove();
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+});
+
+/* =========================================================
+   Theme, progress, TOC
+   ========================================================= */
+const root = document.documentElement;
+try { const t = localStorage.getItem("fp-theme"); if (t) root.dataset.theme = t; } catch (_) {}
+$("#themeBtn").addEventListener("click", () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("fp-theme", root.dataset.theme); } catch (_) {}
+});
+const toc = $("#toc");
+$("#tocToggle").addEventListener("click", () => toc.classList.toggle("open"));
+$$("a", toc).forEach(a => a.addEventListener("click", () => toc.classList.remove("open")));
+const tocLinks = $$("a", toc);
+const targets = tocLinks.map(a => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+function onScroll() {
+  const h = document.documentElement;
+  const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+  $("#progress").style.width = (p * 100).toFixed(1) + "%";
+  let cur = targets[0];
+  for (const t of targets) if (t.getBoundingClientRect().top < 140) cur = t;
+  tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + cur.id));
+}
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+/* tabs */
+$$("[data-tabs]").forEach(bar => {
+  const box = bar.parentElement;
+  $$("button", bar).forEach(btn => btn.addEventListener("click", () => {
+    $$("button", bar).forEach(b => b.classList.toggle("on", b === btn));
+    $$(":scope > .tabpane", box).forEach(p => p.classList.toggle("on", p.dataset.pane === btn.dataset.tab));
+  }));
+});
+
+
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* =========================================================
+   §2 String vs enum
+   ========================================================= */
+const DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
+function drawTypo() {
+  const v = $("#dayIn").value;
+  $("#strCall").textContent = 'isWeekend("' + v + '")';
+  $("#enCall").textContent = "isWeekend(Day." + (v || "?") + ")";
+  const weekend = v === "SATURDAY" || v === "SUNDAY";
+  let s;
+  if (DAYS.includes(v)) s = '<div class="verdict ok">' + weekend + " ✓ correct</div>";
+  else s = '<div class="verdict silent">false (no error!)<div class="small" style="font-weight:500;margin-top:4px">The program runs, but "' + esc(v) + '" is not a real day. Java can\'t tell. A hidden bug.</div></div>';
+  $("#strRes").innerHTML = s;
+  let e;
+  if (DAYS.includes(v)) e = '<div class="verdict ok">' + weekend + " ✓ correct</div>";
+  else e = '<div class="verdict err">compile error: cannot find symbol<div class="small" style="font-weight:500;margin-top:4px">There is no <code>Day.' + esc(v || "?") + "</code>. The program doesn't even start, so you must fix it right away.</div></div>";
+  $("#enRes").innerHTML = e;
+}
+$$("[data-day]").forEach(b => b.addEventListener("click", () => { $("#dayIn").value = b.dataset.day; drawTypo(); }));
+$("#dayIn").addEventListener("input", drawTypo);
+drawTypo();
+
+/* =========================================================
+   §3 Traffic light
+   ========================================================= */
+const TL = { RED: [30, "Stop!", "GREEN"], GREEN: [25, "Go!", "YELLOW"], YELLOW: [5, "Get ready...", "RED"] };
+let tl = "RED", tlAuto = false, tlTimer = null;
+function drawLight(animate) {
+  $$("#tl i").forEach(i => i.classList.toggle("on", i.classList.contains(tl)));
+  $("#tlName").textContent = "TrafficLight." + tl;
+  $("#tlAdv").textContent = TL[tl][1];
+  $("#tlSec").textContent = "getSeconds() = " + TL[tl][0] + (tlAuto ? "   (shown 10× faster)" : "");
+  const bar = $("#tlBar");
+  bar.style.transition = "none"; bar.style.transform = "scaleX(1)";
+  if (animate) { void bar.offsetWidth; bar.style.transition = "transform " + (TL[tl][0] / 10) + "s linear"; bar.style.transform = "scaleX(0)"; }
+  $("#tlCode").innerHTML = codeHTML("TrafficLight light = TrafficLight." + tl + ";\nSystem.out.println(advice(light));   // " + TL[tl][1] + "\nlight = light.next();               // → " + TL[tl][2], "Main.java");
+}
+function tlStep() { tl = TL[tl][2]; drawLight(tlAuto); if (tlAuto) tlTimer = setTimeout(tlStep, TL[tl][0] * 100); }
+$("#tlNext").addEventListener("click", () => { if (tlAuto) return; tl = TL[tl][2]; drawLight(false); });
+$("#tlAuto").addEventListener("click", () => {
+  tlAuto = !tlAuto;
+  $("#tlAuto").textContent = tlAuto ? "■ Stop" : "▶ Auto (fast)";
+  $("#tlNext").disabled = tlAuto;
+  clearTimeout(tlTimer);
+  if (tlAuto) { drawLight(true); tlTimer = setTimeout(tlStep, TL[tl][0] * 100); } else drawLight(false);
+});
+drawLight(false);
+
+/* =========================================================
+   §3 Enum explorer
+   ========================================================= */
+const EXPLORE = {
+  Day: { cols: ["constant", "ordinal()", "name()", "isWeekend()"],
+    rows: DAYS.map((d, i) => [d, i, '"' + d + '"', d === "SATURDAY" || d === "SUNDAY"]) },
+  CoffeeSize: { cols: ["constant", "ordinal()", "getMl()", "getPrice()"],
+    rows: [["SMALL", 0, 250, 50], ["MEDIUM", 1, 350, 60], ["LARGE", 2, 450, 70]] },
+  TrafficLight: { cols: ["constant", "ordinal()", "getSeconds()", "next()"],
+    rows: [["RED", 0, 30, "GREEN"], ["GREEN", 1, 25, "YELLOW"], ["YELLOW", 2, 5, "RED"]] }
+};
+function drawExplore() {
+  const k = $("#exSel").value, e = EXPLORE[k];
+  $("#exTable").innerHTML = "<table><tr>" + e.cols.map(c => "<th><code>" + c + "</code></th>").join("") + "</tr>" +
+    e.rows.map(r => "<tr>" + r.map((v, i) => "<td>" + (i === 0 ? "<b><code>" + k + "." + v + "</code></b>" : "<code>" + v + "</code>") + "</td>").join("") + "</tr>").join("") + "</table>";
+}
+$("#exSel").addEventListener("change", drawExplore);
+drawExplore();
+
+/* =========================================================
+   §4 Normal class vs record: line counter
+   ========================================================= */
+const FIELDS = [["String", "name"], ["int", "grade"], ["String", "city"], ["int", "age"], ["String", "email"], ["boolean", "active"]];
+const cap = s => s[0].toUpperCase() + s.slice(1);
+function genClass(n) {
+  const f = FIELDS.slice(0, n), L = [];
+  L.push("import java.util.Objects;");
+  L.push("");
+  L.push("class Student {");
+  f.forEach(([t, v]) => L.push("    private final " + t + " " + v + ";"));
+  L.push("");
+  L.push("    Student(" + f.map(([t, v]) => t + " " + v).join(", ") + ") {");
+  f.forEach(([t, v]) => L.push("        this." + v + " = " + v + ";"));
+  L.push("    }");
+  L.push("");
+  f.forEach(([t, v]) => L.push("    " + t + " get" + cap(v) + "() { return " + v + "; }"));
+  L.push("");
+  L.push("    @Override");
+  L.push("    public boolean equals(Object o) {");
+  L.push("        if (this == o) return true;");
+  L.push("        if (!(o instanceof Student)) return false;");
+  L.push("        Student other = (Student) o;");
+  L.push("        return " + f.map(([t, v]) => t === "String" ? "Objects.equals(" + v + ", other." + v + ")" : v + " == other." + v).join("\n            && ") + ";");
+  L.push("    }");
+  L.push("");
+  L.push("    @Override");
+  L.push("    public int hashCode() {");
+  L.push("        return Objects.hash(" + f.map(x => x[1]).join(", ") + ");");
+  L.push("    }");
+  L.push("");
+  L.push("    @Override");
+  L.push("    public String toString() {");
+  L.push('        return "Student[' + f.map(([t, v], i) => (i ? ", " : "") + v + '=" + ' + v + " + \"").join("") + ']";');
+  L.push("    }");
+  L.push("}");
+  return L.join("\n");
+}
+function genRecord(n) {
+  return "record Student(" + FIELDS.slice(0, n).map(([t, v]) => t + " " + v).join(", ") + ") { }";
+}
+function drawLines() {
+  const n = +$("#lcN").value;
+  $("#lcNV").textContent = n;
+  const c = genClass(n);
+  $("#lcClass").textContent = c.split("\n").length;
+  $("#lcRec").textContent = 1;
+  $("#lcClassCode").innerHTML = codeHTML(c, "Student.java (normal class)");
+  $("#lcRecCode").innerHTML = codeHTML(genRecord(n), "Student.java (record)");
+}
+$("#lcN").addEventListener("input", drawLines);
+drawLines();
+
+/* =========================================================
+   §5 Record playground
+   ========================================================= */
+function pgNum(id) { const v = parseInt($(id).value, 10); return isNaN(v) ? 0 : v; }
+function drawPlay(msg) {
+  const ax = pgNum("#ax"), ay = pgNum("#ay"), bx = pgNum("#bx"), by = pgNum("#by");
+  const eq = ax === bx && ay === by;
+  const tf = v => '<span class="' + (v ? "t" : "f") + '">' + v + "</span>";
+  $("#pgTable").innerHTML =
+    "<tr><td>System.out.println(a)</td><td>Point[x=" + ax + ", y=" + ay + "]</td></tr>" +
+    "<tr><td>System.out.println(b)</td><td>Point[x=" + bx + ", y=" + by + "]</td></tr>" +
+    "<tr><td>a.x()</td><td>" + ax + "</td></tr>" +
+    "<tr><td>a.equals(b)</td><td>" + tf(eq) + "</td></tr>" +
+    "<tr><td>a == b</td><td>" + tf(false) + "</td></tr>" +
+    "<tr><td>a.hashCode() == b.hashCode()</td><td>" + tf(eq) + "</td></tr>";
+  $("#pgMsg").innerHTML = msg || (eq
+    ? "<b>Same values</b>, so <code>equals</code> is <b>true</b>. But <code>a == b</code> is still <b>false</b>: <code>new</code> made two different objects. For records, compare with <code>equals</code>."
+    : "<b>Different values</b>, so <code>equals</code> is <b>false</b>. Try making the numbers the same.");
+}
+["#ax", "#ay", "#bx", "#by"].forEach(s => $(s).addEventListener("input", () => drawPlay()));
+$("#pgMove").addEventListener("click", () => {
+  const old = "Point[x=" + pgNum("#ax") + ", y=" + pgNum("#ay") + "]";
+  $("#ax").value = pgNum("#ax") + 1;
+  drawPlay("<code>moveRight()</code> didn't change the old point " + old + ". It returned a <b>new</b> point, and we stored the new one in <code>a</code>.");
+});
+$("#pgSet").addEventListener("click", () => drawPlay('<b style="color:var(--bad)">Compile error:</b> <code>x has private access in Point</code>. A record\'s data can\'t be changed. Use a method like <code>moveRight()</code> that returns a new record.'));
+drawPlay();
+
+/* =========================================================
+   §6 Café order board
+   ========================================================= */
+const PRICES = { SMALL: 50, MEDIUM: 60, LARGE: 70 };
+const NEXT = { WAITING: "PREPARING", PREPARING: "READY" };
+let orders = [], objNo = 0;
+function mkOrder(customer, size, status) { return { customer, size, status, id: ++objNo }; }
+function drawOrders(freshId) {
+  $("#obBoard").innerHTML = orders.map((o, i) =>
+    '<div class="ocard"' + (o.id === freshId ? "" : ' style="animation:none"') + '><div class="rec">Order[customer=' + esc(o.customer) + ", size=" + o.size + ", status=" + o.status + "]</div>" +
+    '<div class="who">' + esc(o.customer) + " · " + o.size + " · " + PRICES[o.size] + ' TL</div><span class="st ' + o.status + '">' + o.status + '</span> <span class="obj">object #' + o.id + "</span>" +
+    '<div class="row"><button class="btn sm" data-next="' + i + '"' + (NEXT[o.status] ? "" : " disabled") + ">" + (NEXT[o.status] ? "withStatus(" + NEXT[o.status] + ")" : "done") + "</button></div></div>").join("");
+  const total = orders.reduce((s, o) => s + PRICES[o.size], 0);
+  $("#obTotal").textContent = total + " TL";
+  $("#obCount").textContent = "· " + orders.length + " order" + (orders.length === 1 ? "" : "s");
+}
+$("#obBoard").addEventListener("click", e => {
+  const b = e.target.closest("[data-next]"); if (!b) return;
+  const i = +b.dataset.next, old = orders[i], ns = NEXT[old.status];
+  if (!ns) return;
+  const fresh = mkOrder(old.customer, old.size, ns);
+  orders[i] = fresh;
+  drawOrders(fresh.id);
+  $("#obMsg").innerHTML = "<code>withStatus(" + ns + ")</code> returned a <b>new</b> order, <b>object #" + fresh.id + "</b>. Object #" + old.id + " was <b>not changed</b> (it still says " + old.status + "); we just stopped using it.";
+});
+$("#obAdd").addEventListener("click", () => {
+  const name = $("#obName").value.trim() || "Guest";
+  const o = mkOrder(name, $("#obSize").value, "WAITING");
+  orders.push(o);
+  drawOrders(o.id);
+  $("#obMsg").innerHTML = "<code>new Order(\"" + esc(name) + "\", CoffeeSize." + o.size + ", Status.WAITING)</code> created <b>object #" + o.id + "</b>.";
+});
+orders = [mkOrder("Ali", "LARGE", "WAITING"), mkOrder("Ayşe", "SMALL", "READY"), mkOrder("Can", "MEDIUM", "WAITING")];
+drawOrders(-1);
+
+/* =========================================================
+   §7 Which one fits?
+   ========================================================= */
+(function () {
+  const items = [
+    { n: "Days of the week", d: "Monday to Sunday.", a: "Enum", e: "A fixed list of 7 choices that never changes." },
+    { n: "A point on a map", d: "A latitude and a longitude that never change.", a: "Record", e: "Just two numbers of data." },
+    { n: "A bank account", d: "The balance goes up and down with deposits and withdrawals.", a: "Normal class", e: "Its data changes, and it has behaviour (deposit, withdraw)." },
+    { n: "Card suits", d: "Hearts, diamonds, clubs, spades.", a: "Enum", e: "Exactly four, forever." },
+    { n: "Date of birth", d: "Day, month and year of a person's birth.", a: "Record", e: "Data that never changes." },
+    { n: "Coffee sizes with prices", d: "SMALL 50 TL, MEDIUM 60 TL, LARGE 70 TL.", a: "Enum", e: "A fixed list where each choice carries its own data." },
+    { n: "A game player", d: "The player moves around, picks up items and loses health.", a: "Normal class", e: "Lots of changing data and behaviour." },
+    { n: "Order status", d: "WAITING, PREPARING, READY.", a: "Enum", e: "A fixed set of states." },
+    { n: "A row in a class list", d: "A student's name and number, printed on a class list.", a: "Record", e: "Simple data to read and print." },
+    { n: "The shop's products", d: "The owner adds and removes products every day.", a: "Normal class", e: "Careful: <b>not</b> an enum, because the list changes while the program runs. The catalog that changes is a normal class (each product's info could be a record)." }
+  ];
+  const cats = ["Enum", "Record", "Normal class"];
+  let score = 0, done = 0;
+  function build() {
+    score = 0; done = 0;
+    $("#spotRows").innerHTML = items.map((it, i) =>
+      '<div class="srow" data-i="' + i + '"><div><div class="pn">' + it.n + '</div><div class="pd">' + it.d + '</div></div><div class="bt">' +
+      cats.map(c => '<button class="btn sm" data-c="' + c + '">' + c + "</button>").join("") + '</div><div class="why"></div></div>').join("");
+    $("#spotScore").textContent = "0 / " + items.length;
+  }
+  $("#spotRows").addEventListener("click", e => {
+    const b = e.target.closest("[data-c]"); if (!b) return;
+    const row = b.closest(".srow"); if (row.classList.contains("right") || row.classList.contains("wrong")) return;
+    const it = items[+row.dataset.i], ok = b.dataset.c === it.a;
+    row.classList.add(ok ? "right" : "wrong");
+    $$("button", row).forEach(x => { x.disabled = true; if (x.dataset.c === it.a) x.classList.add("primary"); });
+    $(".why", row).innerHTML = "<b>" + (ok ? "Correct: " : "Answer: ") + it.a + ".</b> " + it.e;
+    done++; if (ok) score++;
+    $("#spotScore").textContent = score + " / " + items.length + (done === items.length ? "  ✔ done" : "");
+  });
+  $("#spotReset").addEventListener("click", build);
+  build();
+})();
+
+/* =========================================================
+   §8 Fill in the blanks
+   ========================================================= */
+const BLANKS = {
+  1: [{ a: ["enum"], w: 5 }, " CoffeeSize {\n    SMALL(50), MEDIUM(60), LARGE(70)", { a: [";"], w: 2 }, "\n\n    private final int price;\n\n    ", { a: ["CoffeeSize"], w: 11 },
+      "(int price) {\n        this.price = price;\n    }\n\n    int getPrice() { return ", { a: ["price"], w: 6 }, "; }\n}\n\nCoffeeSize s = CoffeeSize.", { a: ["LARGE"], w: 7 }, ";   // the 70 TL one"],
+  2: [{ a: ["record"], w: 7 }, " Student(String name, int grade) {\n\n    Student {\n        if (grade < 0 || grade > 100) {\n            ", { a: ["throw"], w: 6 },
+      " new IllegalArgumentException(\"bad grade\");\n        }\n    }\n}\n\nStudent s = ", { a: ["new"], w: 4 }, " Student(\"Ali\", 85);\nSystem.out.println(s.", { a: ["name"], w: 5 }, "());     // prints Ali"]
+};
+Object.entries(BLANKS).forEach(([k, parts]) => {
+  $("#blank" + k).innerHTML = parts.map((p, i) => typeof p === "string" ? esc(p)
+    : '<input class="bl" data-i="' + i + '" size="' + p.w + '" autocomplete="off" spellcheck="false" aria-label="blank">').join("");
+});
+$$("[data-check]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.check, parts = BLANKS[k];
+  let ok = 0, total = 0;
+  $$("#blank" + k + " input.bl").forEach(inp => {
+    const p = parts[+inp.dataset.i]; total++;
+    const good = p.a.includes(inp.value.trim());
+    inp.classList.toggle("ok", good); inp.classList.toggle("no", !good);
+    if (good) ok++;
+  });
+  const r = $("#blank" + k + "res");
+  r.textContent = ok === total ? "✔ All correct!" : ok + " / " + total + " correct. Fix the red ones.";
+  r.style.color = ok === total ? "var(--good)" : "var(--bad)";
+}));
+$$("[data-show]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.show, parts = BLANKS[k];
+  $$("#blank" + k + " input.bl").forEach(inp => { inp.value = parts[+inp.dataset.i].a[0]; inp.classList.add("ok"); inp.classList.remove("no"); });
+  $("#blank" + k + "res").textContent = "";
+}));
+
+/* predict reveal */
+$$(".predict .reveal").forEach(btn => btn.addEventListener("click", () => {
+  const ans = $(".ans", btn.closest(".predict"));
+  ans.hidden = !ans.hidden;
+  btn.textContent = ans.hidden ? "Show answer" : "Hide answer";
+}));
+
+/* =========================================================
+   §9 Quiz
+   ========================================================= */
+const QUIZ = [
+  { q: "What is an <b>enum</b>?", sec: "enum",
+    o: ["A type with a fixed list of possible values", "A kind of loop", "A list that can grow", "A class with only one method"], a: 0, e: "Like a multiple-choice question: only the listed answers are possible." },
+  { q: "Why is <code>Day.SUNDAY</code> safer than the string <code>\"SUNDAY\"</code>?", sec: "enum",
+    o: ["It's shorter", "A typo like <code>Day.SUNDYA</code> is a compile error, but <code>\"SUNDYA\"</code> is accepted quietly", "Strings are slower", "Enums use less memory"], a: 1, e: "Java knows the list of days, so it catches mistakes before the program runs." },
+  { q: "What is <code>Day.MONDAY.ordinal()</code>?", sec: "enum",
+    o: ["1", "0", "\"MONDAY\"", "7"], a: 1, e: "<code>ordinal()</code> counts from 0, so the first constant is 0." },
+  { q: "How should you compare two enum values?", sec: "enum-more",
+    o: ["With <code>==</code> (it's safe for enums)", "With <code>&lt;</code>", "Only with <code>compareTo</code>", "You can't compare them"], a: 0, e: "Each constant exists exactly once, so <code>==</code> works perfectly." },
+  { q: "Given <code>record Student(String name, int grade) { }</code>, how do you get the name of <code>s</code>?", sec: "record",
+    o: ["<code>s.getName()</code>", "<code>s.name()</code>", "<code>s.name</code>", "<code>Student.name</code>"], a: 1, e: "Record accessors use the field name, without <code>get</code>." },
+  { q: "Which one does a record <b>NOT</b> give you automatically?", sec: "record",
+    o: ["A constructor", "<code>toString()</code>", "<code>equals()</code>", "Setters like <code>setName(...)</code>"], a: 3, e: "Records can't be changed, so there are no setters." },
+  { q: "What does <code>new Point(1, 2).equals(new Point(1, 2))</code> return for a record <code>Point</code>?", sec: "record-more",
+    o: ["true", "false", "an error", "null"], a: 0, e: "Records compare their values. Same values → equal." },
+  { q: "A bank account whose balance goes up and down should be…", sec: "which",
+    o: ["an enum", "a record", "a normal class", "a String"], a: 2, e: "Its data changes, so neither an enum nor a record fits." }
+];
+let qScore = 0, qDone = 0;
+function buildQuiz() {
+  qScore = 0; qDone = 0;
+  $("#quizBox").innerHTML = QUIZ.map((q, i) =>
+    '<div class="q" data-i="' + i + '"><div class="qn">QUESTION ' + (i + 1) + " / " + QUIZ.length + '</div><div class="qt">' + q.q + "</div>" +
+    q.o.map((o, j) => '<button class="opt" data-j="' + j + '">' + String.fromCharCode(65 + j) + ") " + o + "</button>").join("") +
+    '<div class="exp"></div></div>').join("");
+  updQuiz();
+}
+function updQuiz() {
+  $("#quizScore").textContent = qScore + " / " + QUIZ.length;
+  $("#quizDone").textContent = qDone === QUIZ.length ? (qScore >= QUIZ.length - 1 ? "· Great job!" : qScore >= QUIZ.length / 2 ? "· Good! Look again at the ones you missed." : "· Read the notes once more and try again.") : "· answered " + qDone;
+}
+$("#quizBox").addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if (!b || b.disabled) return;
+  const box = b.closest(".q"), q = QUIZ[+box.dataset.i], ok = +b.dataset.j === q.a;
+  $$(".opt", box).forEach(x => { x.disabled = true; if (+x.dataset.j === q.a) x.classList.add("right"); });
+  if (!ok) b.classList.add("wrong");
+  box.classList.add("answered");
+  $(".exp", box).innerHTML = "<b>" + (ok ? "Correct!" : "Not quite.") + "</b> " + q.e + ' <a href="#' + q.sec + '">Review ↑</a>';
+  qDone++; if (ok) qScore++;
+  updQuiz();
+});
+$("#quizReset").addEventListener("click", buildQuiz);
+buildQuiz();
+
+addEventListener("beforeprint", () => $$("details").forEach(d => (d.dataset.wasOpen = d.open, d.open = true)));
+addEventListener("afterprint", () => $$("details").forEach(d => (d.open = d.dataset.wasOpen === "true")));
+})();
+</script>
+</body>
+</html>
